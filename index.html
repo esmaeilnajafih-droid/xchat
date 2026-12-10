@@ -32,6 +32,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="نکسوم">
 
+<!-- SMS.ir direct test integration: client-side OTP; see SMSIR_CONFIG in the final auth module. -->
 <!-- فونت و اسکریپت‌ها -->
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
@@ -1201,6 +1202,32 @@ hr{border-color:rgba(149,176,232,.14)!important}
 @media(min-width:700px){.nx-aparat-rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 
+
+<style id="nx-education-live-media">
+#add-video-modal{z-index:6000}
+.vc-tabs{overflow-x:auto;scrollbar-width:thin;gap:4px;padding:0 6px}
+.vc-tab{min-width:max-content;white-space:nowrap;font-size:12px;padding:12px 10px}
+.vc-projector-toolbar{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:4px 2px 12px;flex:0 0 auto}
+.vc-projector-select-wrap{display:flex;flex-direction:column;gap:6px;flex:1 1 190px;min-width:160px;color:var(--text,#1b2b1d);font-size:11px;font-weight:800}
+.vc-projector-select-wrap select{width:100%;min-height:39px;border:1px solid var(--border,#d9e3dc);border-radius:11px;padding:8px 10px;background:var(--card,#fff);color:var(--text,#1b2b1d);font:inherit}
+.vc-media-action{border:1px solid rgba(95,130,110,.25);border-radius:11px;background:rgba(95,130,110,.11);color:var(--text,#1b2b1d);padding:10px 12px;font:700 11px Vazirmatn,Tahoma,sans-serif;cursor:pointer;min-height:39px}
+.vc-media-action.primary{background:linear-gradient(135deg,#207d65,#2eb18b);border:0;color:#fff}
+.vc-media-action:disabled{opacity:.45;cursor:not-allowed}
+.vc-media-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:180px;overflow:hidden;border-radius:17px;background:#050914;border:1px solid rgba(150,170,255,.15);color:#fff}
+.vc-media-stage video{display:none;width:100%;height:100%;max-height:100%;object-fit:contain;background:#050914}
+.vc-media-placeholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;padding:22px;text-align:center;color:#cbd5e1}
+.vc-media-placeholder>div{font-size:42px}
+.vc-media-placeholder strong{font-size:15px;color:#fff}
+.vc-media-placeholder span{max-width:430px;color:#9aa8bd;font-size:11px;line-height:1.9}
+.vc-media-unlock{position:absolute;z-index:3;bottom:15px;left:50%;transform:translateX(-50%);white-space:nowrap;border:0;border-radius:30px;background:#24a77f;color:white;padding:11px 18px;font:800 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer;box-shadow:0 8px 25px #0007}
+.vc-projector-caption{position:absolute;right:12px;left:12px;bottom:10px;padding:8px 12px;border-radius:9px;background:#0009;color:#fff;text-align:center;font-size:12px;pointer-events:none}
+.vc-media-footnote{flex:0 0 auto;margin:10px 2px 0;color:var(--mut,#718096);font-size:10px;line-height:1.8;text-align:center}
+.vc-screen-toolbar{display:flex;align-items:center;gap:10px;flex:0 0 auto;padding:4px 2px 12px;flex-wrap:wrap}
+#vc-screen-status{font-size:11px;color:var(--mut,#718096)}
+.vc-screen-stage video{display:block;max-height:100%;}
+@media(max-width:600px){.vc-projector-toolbar{gap:6px}.vc-projector-select-wrap{flex-basis:100%}.vc-media-action{flex:1 1 auto;padding:9px 8px;font-size:10px}.vc-tabs{justify-content:flex-start}.vc-tab{flex:0 0 auto}.vc-media-stage{min-height:210px}}
+</style>
+
 </head>
 <body>
 
@@ -1755,6 +1782,8 @@ hr{border-color:rgba(149,176,232,.14)!important}
   </div>
   <div class="vc-tabs">
     <button class="vc-tab active" data-vc="board" onclick="switchVcTab('board')">📝 تخته</button>
+    <button class="vc-tab" data-vc="projector" onclick="switchVcTab('projector')">📽️ پروژکتور</button>
+    <button class="vc-tab" data-vc="screen" onclick="switchVcTab('screen')">🖥️ اشتراک صفحه</button>
     <button class="vc-tab" data-vc="chat" onclick="switchVcTab('chat')">💬 چت</button>
     <button class="vc-tab" data-vc="students" onclick="switchVcTab('students')">👥 حاضرین</button>
   </div>
@@ -1774,6 +1803,34 @@ hr{border-color:rgba(149,176,232,.14)!important}
         <button class="vc-tool-btn danger" onclick="clearBoard()">🗑️ پاک کردن</button>
         <span class="vc-lock-note" id="vc-lock-note" style="display:none">👁 فقط معلم می‌تواند بنویسد</span>
       </div>
+    </div>
+    <div class="vc-panel" id="vc-projector">
+      <div class="vc-projector-toolbar" id="vc-projector-toolbar">
+        <div class="vc-projector-select-wrap">
+          <label for="vc-projector-select">ویدئوی کلاس</label>
+          <select id="vc-projector-select"><option value="">انتخاب ویدئوی آپلودشده...</option></select>
+        </div>
+        <button class="vc-media-action primary" id="vc-projector-play-btn" onclick="startSelectedProjector()">▶ پخش برای همه</button>
+        <button class="vc-media-action" id="vc-projector-stop-btn" onclick="stopClassProjector()">■ توقف</button>
+        <button class="vc-media-action" id="vc-projector-upload-btn" onclick="openAddVideoModal()">＋ افزودن ویدئو</button>
+      </div>
+      <div class="vc-media-stage" id="vc-projector-stage">
+        <div class="vc-media-placeholder" id="vc-projector-placeholder"><div>📽️</div><strong>ویدئوپروژکتور کلاس</strong><span>مدرس می‌تواند ویدئو را برای همه اعضای کلاس پخش کند</span></div>
+        <video id="vc-projector-video" playsinline preload="metadata"></video>
+        <button id="vc-projector-unlock" class="vc-media-unlock" onclick="unlockVcProjectorPlayback()" style="display:none">▶ برای شروع پخش کلیک کنید</button>
+        <div class="vc-projector-caption" id="vc-projector-caption" style="display:none"></div>
+      </div>
+      <p class="vc-media-footnote" id="vc-projector-footnote">کنترل پخش و زمان ویدئو با مدرس است؛ تصویر و صدا برای دانش‌آموزان همگام می‌شود.</p>
+    </div>
+    <div class="vc-panel" id="vc-screen">
+      <div class="vc-screen-toolbar">
+        <button class="vc-media-action primary" id="vc-screen-toggle" onclick="toggleVcScreenShare()">🖥️ شروع اشتراک صفحه</button>
+        <span id="vc-screen-status">مدرس هنوز صفحه‌ای را به اشتراک نگذاشته است</span>
+      </div>
+      <div class="vc-media-stage vc-screen-stage" id="vc-screen-stage">
+        <div class="vc-media-placeholder" id="vc-screen-placeholder"><div>🖥️</div><strong>اشتراک صفحه مدرس</strong><span>هنگام شروع اشتراک، صفحه مدرس در این قسمت نمایش داده می‌شود</span></div>
+      </div>
+      <p class="vc-media-footnote">برای اشتراک، مدرس روی «شروع اشتراک صفحه» بزند و صفحه، پنجره یا زبانه موردنظر را انتخاب کند.</p>
     </div>
     <div class="vc-panel" id="vc-chat">
       <div id="vc-messages"></div>
@@ -1998,6 +2055,30 @@ const sb=createClient(SB,AK);
 const savedPhone = localStorage.getItem('my_phone');
 if (!savedPhone) { console.info('ورود لازم است'); }
 const myEmail = savedPhone + '@nexom.local';
+// Education role checks use a canonical phone identity so 09..., 989..., +98...,
+// and 0098... formats resolve to the same Nexom account.
+function nxEduCanonicalIdentity(value){
+  const raw=String(value??'').trim().toLowerCase();
+  if(!raw)return '';
+  const suffix='@nexom.local';
+  const isNexomAlias=raw.endsWith(suffix);
+  const local=isNexomAlias?raw.slice(0,-suffix.length):raw;
+  if(local.includes('@'))return raw;
+  let digits=local.replace(/\D/g,'');
+  if(!digits)return raw;
+  if(digits.startsWith('0098'))digits='98'+digits.slice(4);
+  else if(digits.startsWith('0')&&digits.length===11)digits='98'+digits.slice(1);
+  else if(digits.startsWith('9')&&digits.length===10)digits='98'+digits;
+  return digits+suffix;
+}
+function nxIsEducationTeacher(klass){
+  return !!klass&&nxEduCanonicalIdentity(klass.owner_email)===nxEduCanonicalIdentity(myEmail);
+}
+function nxIsEducationMember(klass){
+  if(!klass)return false;
+  const me=nxEduCanonicalIdentity(myEmail);
+  return nxIsEducationTeacher(klass)||((Array.isArray(klass.members)?klass.members:[]).some(member=>nxEduCanonicalIdentity(member)===me));
+}
 document.getElementById('my-email-lbl').textContent = savedPhone;
 
 // ============================================================
@@ -3258,7 +3339,7 @@ document.getElementById('lib-pub').onclick=async()=>{if(!selLibFile){alert(t('no
 async function loadBots(){const list=document.getElementById('bots-list');list.innerHTML='<div class="empty-state"><div class="icon">⏳</div></div>';const{data}=await sb.from('bots').select('*').order('created_at',{ascending:false});if(!data?.length){list.innerHTML='<div class="empty-state"><div class="icon">🤖</div><h3>'+(lang==='fa'?'هنوز رباتی نیست':'No bots yet')+'</h3></div>';return}list.innerHTML='';data.forEach(b=>{const it=document.createElement('div');it.className='bot-card';it.innerHTML=`<div class="bot-head"><div class="bot-avatar">🤖</div><div class="bot-name">${esc(b.name)}</div></div><div class="bot-desc">${esc(b.description||'—')}</div><div class="bot-desc" style="color:var(--p)">${lang==='fa'?'پاسخ':'Reply'}: ${esc(b.reply||'—')}</div><div class="bot-actions"><button class="bot-start">${lang==='fa'?'شروع':'Start'}</button>${b.owner_email===myEmail?'<button class="bot-del">'+t('delete')+'</button>':''}</div>`;it.querySelector('.bot-start').onclick=()=>alert((lang==='fa'?'ربات "'+b.name+'" فعال شد. پاسخ: ':'Bot "'+b.name+'" activated. Reply: ')+b.reply);if(b.owner_email===myEmail){it.querySelector('.bot-del').onclick=async()=>{if(!confirm(lang==='fa'?'حذف شود؟':'Delete?'))return;await sb.from('bots').delete().eq('id',b.id);loadBots()}}list.appendChild(it)})}
 window.openBotModal=()=>{document.getElementById('bot-name').value='';document.getElementById('bot-desc').value='';document.getElementById('bot-reply').value='';document.getElementById('bot-modal').classList.add('show')};
 document.getElementById('bot-create').onclick=async()=>{const n=document.getElementById('bot-name').value.trim();const d=document.getElementById('bot-desc').value.trim();const r=document.getElementById('bot-reply').value.trim();if(!n){alert(t('nameLbl'));return}if(!r){alert(t('autoReplyLbl'));return}const{error}=await sb.from('bots').insert({name:n,description:d,reply:r,owner_email:myEmail});if(error){alert(t('error')+': '+error.message);return}closeModal('bot-modal');loadBots()};
-async function loadEdu(){const list=document.getElementById('edu-list');list.innerHTML='<div class="empty-state"><div class="icon">⏳</div></div>';const{data,error}=await sb.from('education').select('*').order('created_at',{ascending:false});if(error){list.innerHTML='<div class="empty-state"><div class="icon">❌</div><h3>'+t('error')+'</h3></div>';return}if(!data?.length){list.innerHTML='<div class="empty-state"><div class="icon">📚</div><h3>'+t('noClasses')+'</h3></div>';return}const myClasses=data.filter(c=>c.owner_email===myEmail||(c.members||[]).includes(myEmail));if(!myClasses.length){list.innerHTML='<div class="empty-state"><div class="icon">🔒</div><h3>'+(lang==='fa'?'هنوز عضو هیچ کلاسی نیستی':'Not a member of any class')+'</h3><p style="font-size:12px;margin-top:6px;line-height:1.6">'+(lang==='fa'?'با دکمه <b>🔑 ورود با کد</b> کد کلاس رو وارد کن<br>یا اگه معلمی، با دکمه <b>➕ ساخت کلاس</b> کلاس بساز':'Use <b>🔑 Join with Code</b> to enter<br>or <b>➕ Create Class</b> if you teach')+'</p></div>';return}list.innerHTML='';myClasses.forEach(c=>{const it=document.createElement('div');it.className='edu-class';const isOwner=c.owner_email===myEmail;const codeValid=/^\d{6}$/.test(c.code||'');const codeDisplay=codeValid?esc(c.code):'<span style="color:#ef4444">'+(lang==='fa'?'نامعتبر':'Invalid')+'</span>';it.innerHTML=`<div class="edu-head"><div class="edu-avatar">📚</div><div class="edu-name">${esc(c.name)}</div>${isOwner?'<span style="font-size:10px;background:#5bae6e;color:#fff;padding:2px 8px;border-radius:8px;font-weight:700">'+t('teacher')+'</span>':'<span style="font-size:10px;background:#5bae6e;color:#fff;padding:2px 8px;border-radius:8px;font-weight:700">'+t('student')+'</span>'}</div><div class="edu-info">${esc(c.description||'—')}</div><div class="edu-info" style="margin-top:6px;color:var(--p);font-size:11px">👥 ${(c.members||[]).length+1} ${lang==='fa'?'عضو':'members'}${isOwner?` • ${lang==='fa'?'کد':'Code'}: <b style="direction:ltr;display:inline-block">${codeDisplay}</b>`:''}</div><div style="margin-top:8px"><button class="edu-enter-btn" style="width:100%;padding:8px;border:none;border-radius:8px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;background:#5bae6e;color:#fff">${isOwner?'⚙️ '+t('classPanel'):'📖 '+(lang==='fa'?'ورود به کلاس':'Enter Class')}</button></div>`;it.querySelector('.edu-enter-btn').onclick=(ev)=>{ev.stopPropagation();openClassPanel(c.id)};list.appendChild(it)})}
+async function loadEdu(){const list=document.getElementById('edu-list');list.innerHTML='<div class="empty-state"><div class="icon">⏳</div></div>';const{data,error}=await sb.from('education').select('*').order('created_at',{ascending:false});if(error){list.innerHTML='<div class="empty-state"><div class="icon">❌</div><h3>'+t('error')+'</h3></div>';return}if(!data?.length){list.innerHTML='<div class="empty-state"><div class="icon">📚</div><h3>'+t('noClasses')+'</h3></div>';return}const myClasses=data.filter(c=>nxIsEducationMember(c));if(!myClasses.length){list.innerHTML='<div class="empty-state"><div class="icon">🔒</div><h3>'+(lang==='fa'?'هنوز عضو هیچ کلاسی نیستی':'Not a member of any class')+'</h3><p style="font-size:12px;margin-top:6px;line-height:1.6">'+(lang==='fa'?'با دکمه <b>🔑 ورود با کد</b> کد کلاس رو وارد کن<br>یا اگه معلمی، با دکمه <b>➕ ساخت کلاس</b> کلاس بساز':'Use <b>🔑 Join with Code</b> to enter<br>or <b>➕ Create Class</b> if you teach')+'</p></div>';return}list.innerHTML='';myClasses.forEach(c=>{const it=document.createElement('div');it.className='edu-class';const isOwner=nxIsEducationTeacher(c);const codeValid=/^\d{6}$/.test(c.code||'');const codeDisplay=codeValid?esc(c.code):'<span style="color:#ef4444">'+(lang==='fa'?'نامعتبر':'Invalid')+'</span>';it.innerHTML=`<div class="edu-head"><div class="edu-avatar">📚</div><div class="edu-name">${esc(c.name)}</div>${isOwner?'<span style="font-size:10px;background:#5bae6e;color:#fff;padding:2px 8px;border-radius:8px;font-weight:700">'+t('teacher')+'</span>':'<span style="font-size:10px;background:#5bae6e;color:#fff;padding:2px 8px;border-radius:8px;font-weight:700">'+t('student')+'</span>'}</div><div class="edu-info">${esc(c.description||'—')}</div><div class="edu-info" style="margin-top:6px;color:var(--p);font-size:11px">👥 ${(c.members||[]).length+1} ${lang==='fa'?'عضو':'members'}${isOwner?` • ${lang==='fa'?'کد':'Code'}: <b style="direction:ltr;display:inline-block">${codeDisplay}</b>`:''}</div><div style="margin-top:8px"><button class="edu-enter-btn" style="width:100%;padding:8px;border:none;border-radius:8px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;background:#5bae6e;color:#fff">${isOwner?'⚙️ '+t('classPanel'):'📖 '+(lang==='fa'?'ورود به کلاس':'Enter Class')}</button></div>`;it.querySelector('.edu-enter-btn').onclick=(ev)=>{ev.stopPropagation();openClassPanel(c.id)};list.appendChild(it)})}
 window.openEduModal=()=>{document.getElementById('edu-name').value='';document.getElementById('edu-desc').value='';document.getElementById('edu-modal').classList.add('show')};
 function genCode(){return String(Math.floor(100000+Math.random()*900000))}
 async function genUniqueCode(){for(let i=0;i<15;i++){const c=genCode();if(!/^\d{6}$/.test(c))continue;const{data,error}=await sb.from('education').select('id').eq('code',c).maybeSingle();if(!error && !data)return c}return String(Date.now()).slice(-6).padStart(6,'0')}
@@ -3266,30 +3347,39 @@ document.getElementById('edu-create').onclick=async()=>{const n=document.getElem
 window.openEduJoin=()=>{document.getElementById('edu-join-code').value='';document.getElementById('edu-join-modal').classList.add('show');setTimeout(()=>document.getElementById('edu-join-code').focus(),200)};
 document.getElementById('edu-join-btn').onclick=async()=>{const code=document.getElementById('edu-join-code').value.trim();if(!/^\d{6}$/.test(code)){alert(lang==='fa'?'کد باید ۶ رقم عددی باشه':'Code must be 6 digits');return}const btn=document.getElementById('edu-join-btn');btn.disabled=true;btn.textContent='...';try{const{data,error}=await sb.rpc('join_edu_class',{p_code:code});btn.disabled=false;btn.textContent=t('enter');if(error){alert('❌ '+(error.message||t('error')));return}if(!data){alert(t('error'));return}if(!data.ok){alert(data.msg||t('error'));if(data.owner){closeModal('edu-join-modal');loadEdu()}return}closeModal('edu-join-modal');if(data.msg==='قبلاً عضو بودی'||data.msg==='Already member'){alert('✅ '+(lang==='fa'?'قبلاً عضو بودی':'Already member'))}else{alert('🎉 '+(lang==='fa'?'خوش آمدی':'Welcome')+' "'+data.name+'"')}loadEdu()}catch(e){btn.disabled=false;btn.textContent=t('enter');alert(t('error')+': '+e.message)}};
 window.copyEduCode=()=>{const c=document.getElementById('edu-show-code').textContent;if(navigator.clipboard){navigator.clipboard.writeText(c).then(()=>alert('✅ '+t('copySuccess')+': '+c)).catch(()=>alert(c))}else alert(c)};
-window.openClassPanel=async(clsId)=>{const{data,error}=await sb.from('education').select('*').eq('id',clsId).single();if(error||!data){alert(t('error'));return}curClass=data;const isOwner=data.owner_email===myEmail;document.getElementById('cp-title').textContent='📚 '+data.name;document.getElementById('cp-sub').textContent=isOwner?t('classPanel'):(lang==='fa'?'کلاس آموزشی':'Class');document.getElementById('cp-code').textContent=data.code||'—';const membersTab=document.querySelector('[data-cp="members"]');if(membersTab)membersTab.style.display=isOwner?'block':'none';const addVideoBtn=document.getElementById('cp-add-video-btn');if(addVideoBtn)addVideoBtn.style.display=isOwner?'block':'none';const codeCard=document.getElementById('cp-code-card');if(codeCard)codeCard.style.display=isOwner?'flex':'none';showPage('class-panel');switchCpTab('videos')};
+window.openClassPanel=async(clsId)=>{const{data,error}=await sb.from('education').select('*').eq('id',clsId).single();if(error||!data){alert(t('error'));return}curClass=data;const isOwner=nxIsEducationTeacher(data);document.getElementById('cp-title').textContent='📚 '+data.name;document.getElementById('cp-sub').textContent=isOwner?t('classPanel'):(lang==='fa'?'کلاس آموزشی':'Class');document.getElementById('cp-code').textContent=data.code||'—';const membersTab=document.querySelector('[data-cp="members"]');if(membersTab)membersTab.style.display=isOwner?'block':'none';const addVideoBtn=document.getElementById('cp-add-video-btn');if(addVideoBtn)addVideoBtn.style.display=isOwner?'block':'none';const codeCard=document.getElementById('cp-code-card');if(codeCard)codeCard.style.display=isOwner?'flex':'none';showPage('class-panel');switchCpTab('videos')};
 window.closeClassPanel=()=>{curClass=null;showPage('education')};
 window.copyCpCode=()=>{if(!curClass?.code)return;if(navigator.clipboard){navigator.clipboard.writeText(curClass.code).then(()=>alert('✅ '+t('copySuccess'))).catch(()=>alert(curClass.code))}else alert(curClass.code)};
-window.switchCpTab=x=>{curCpTab=x;document.querySelectorAll('[data-cp]').forEach(el=>el.classList.toggle('active',el.dataset.cp===x));document.getElementById('cp-videos').style.display=x==='videos'?'block':'none';document.getElementById('cp-members').style.display=x==='members'?'block':'none';const vcEl=document.getElementById('cp-virtual');if(vcEl)vcEl.style.display=x==='virtual'?'block':'none';const addVideoBtn=document.getElementById('cp-add-video-btn');if(addVideoBtn)addVideoBtn.style.display=(curClass?.owner_email===myEmail)?'block':'none';if(x==='videos')loadClassVideos();if(x==='members')loadClassMembers();if(x==='virtual'){const isOwner=curClass?.owner_email===myEmail;const desc=document.getElementById('vc-enter-desc');if(desc)desc.textContent=isOwner?'جلسه زنده برگزار کن: صدا، چت و تخته سفید در اختیار توست':'به جلسه زنده بپیوند: صدا، چت و تخته سفید'}};
+window.switchCpTab=x=>{curCpTab=x;document.querySelectorAll('[data-cp]').forEach(el=>el.classList.toggle('active',el.dataset.cp===x));document.getElementById('cp-videos').style.display=x==='videos'?'block':'none';document.getElementById('cp-members').style.display=x==='members'?'block':'none';const vcEl=document.getElementById('cp-virtual');if(vcEl)vcEl.style.display=x==='virtual'?'block':'none';const addVideoBtn=document.getElementById('cp-add-video-btn');if(addVideoBtn)addVideoBtn.style.display=nxIsEducationTeacher(curClass)?'block':'none';if(x==='videos')loadClassVideos();if(x==='members')loadClassMembers();if(x==='virtual'){const isOwner=nxIsEducationTeacher(curClass);const desc=document.getElementById('vc-enter-desc');if(desc)desc.textContent=isOwner?'جلسه زنده برگزار کن؛ اشتراک صفحه و ویدئوپروژکتور هم در اختیار توست':'به جلسه زنده بپیوند؛ تصویر صفحه و ویدئوی مدرس را ببین'}};
 window.switchVideoMode=m=>{vMode=m;document.querySelectorAll('[data-vmode]').forEach(el=>el.classList.toggle('active',el.dataset.vmode===m));document.getElementById('v-upload-section').style.display=m==='upload'?'block':'none';document.getElementById('v-link-section').style.display=m==='link'?'block':'none'};
-window.openAddVideoModal=()=>{if(!curClass||curClass.owner_email!==myEmail){alert(t('onlyTeacher'));return}vFile=null;vMode='upload';document.getElementById('v-title').value='';document.getElementById('v-desc').value='';document.getElementById('v-url').value='';const p=document.getElementById('v-preview');p.innerHTML=t('nothingSelected');p.classList.add('empty');document.getElementById('v-upload-progress').style.display='none';document.getElementById('v-progress-bar').style.width='0%';document.getElementById('v-progress-text').textContent='0%';switchVideoMode('upload');document.getElementById('add-video-modal').classList.add('show')};
+window.openAddVideoModal=()=>{if(!curClass||!nxIsEducationTeacher(curClass)){alert(t('onlyTeacher'));return}vFile=null;vMode='upload';document.getElementById('v-title').value='';document.getElementById('v-desc').value='';document.getElementById('v-url').value='';const p=document.getElementById('v-preview');p.innerHTML=t('nothingSelected');p.classList.add('empty');document.getElementById('v-upload-progress').style.display='none';document.getElementById('v-progress-bar').style.width='0%';document.getElementById('v-progress-text').textContent='0%';switchVideoMode('upload');document.getElementById('add-video-modal').classList.add('show')};
 document.getElementById('v-file').onchange=e=>{const f=e.target.files[0];if(!f)return;e.target.value='';if(!f.type.startsWith('video/')){alert(lang==='fa'?'فقط ویدیو':'Video only');return}if(f.size>50*1024*1024){alert(t('maxSize'));return}vFile=f;const p=document.getElementById('v-preview');p.classList.remove('empty');const u=URL.createObjectURL(f);p.innerHTML=`<video src="${u}" controls style="max-width:100%;max-height:180px;border-radius:12px"></video>`};
-document.getElementById('v-add-btn').onclick=async()=>{if(!curClass){alert(t('error'));return}if(curClass.owner_email!==myEmail){alert(t('onlyTeacher'));return}const ti=document.getElementById('v-title').value.trim();const d=document.getElementById('v-desc').value.trim();if(!ti){alert(t('videoTitleLbl'));return}const btn=document.getElementById('v-add-btn');btn.disabled=true;if(vMode==='link'){const u=document.getElementById('v-url').value.trim();if(!u){alert(t('videoUrlLbl'));btn.disabled=false;return}if(!/^https?:\/\//i.test(u)){alert(lang==='fa'?'لینک باید با http یا https شروع بشه':'URL must start with http or https');btn.disabled=false;return}btn.textContent='...';const{error}=await sb.from('edu_videos').insert({class_id:curClass.id,title:ti,description:d,video_url:u,owner_email:myEmail,mime_type:'link'});btn.disabled=false;btn.textContent=t('add');if(error){alert(t('error')+': '+error.message);return}closeModal('add-video-modal');loadClassVideos();return}if(!vFile){alert(t('nothingSelected'));btn.disabled=false;return}btn.textContent=t('loading');document.getElementById('v-upload-progress').style.display='block';const ext=vFile.name.split('.').pop()||'mp4';const fn=`edu-${curClass.id}-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;try{const{error:ue}=await sb.storage.from('edu-videos').upload(fn,vFile,{contentType:vFile.type||'video/mp4',cacheControl:'3600',upsert:false});if(ue){alert(t('error')+': '+ue.message);btn.disabled=false;btn.textContent=t('add');document.getElementById('v-upload-progress').style.display='none';return}let prog=0;const int=setInterval(()=>{prog=Math.min(prog+15,100);document.getElementById('v-progress-bar').style.width=prog+'%';document.getElementById('v-progress-text').textContent=prog+'%';if(prog>=100)clearInterval(int)},150);await new Promise(r=>setTimeout(r,800));const{data:ud}=sb.storage.from('edu-videos').getPublicUrl(fn);const{error:ie}=await sb.from('edu_videos').insert({class_id:curClass.id,title:ti,description:d,video_url:ud.publicUrl,owner_email:myEmail,storage_path:fn,file_size:vFile.size,mime_type:vFile.type||'video/mp4'});if(ie){alert(t('error')+': '+ie.message);await sb.storage.from('edu-videos').remove([fn]);btn.disabled=false;btn.textContent=t('add');return}closeModal('add-video-modal');vFile=null;loadClassVideos()}catch(err){alert(t('error')+': '+err.message);btn.disabled=false;btn.textContent=t('add');document.getElementById('v-upload-progress').style.display='none'}};
-async function loadClassVideos(){if(!curClass)return;const list=document.getElementById('cp-videos-list');list.innerHTML='<div class="empty-state"><div class="icon">⏳</div></div>';const{data}=await sb.from('edu_videos').select('*').eq('class_id',curClass.id).order('created_at',{ascending:false});if(!data?.length){list.innerHTML='<div class="empty-state"><div class="icon">🎬</div><h3>'+t('emptyVideo')+'</h3></div>';return}const isOwner=curClass.owner_email===myEmail;list.innerHTML='';data.forEach(v=>{const it=document.createElement('div');it.className='list-item';const isUploaded=v.storage_path&&v.mime_type!=='link';const badge=isUploaded?`<span style="font-size:9px;background:#5bae6e;color:#fff;padding:2px 6px;border-radius:6px;font-weight:700">${lang==='fa'?'آپلود شده':'Uploaded'}</span>`:`<span style="font-size:9px;background:#5bae6e;color:#fff;padding:2px 6px;border-radius:6px;font-weight:700">${lang==='fa'?'لینک':'Link'}</span>`;const delBtn=(isOwner&&v.owner_email===myEmail)?`<button class="bot-del" style="padding:6px 12px;border:none;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;background:rgba(239,68,68,.15);color:#ef4444">${t('delete')}</button>`:'';it.innerHTML=`<div class="list-avatar" style="font-size:22px">🎬</div><div class="list-info"><div class="list-name">${esc(v.title)} ${badge}</div><div class="list-sub">${esc(v.description||'—')}${v.file_size?' • '+fmtSz(v.file_size):''}</div></div>${delBtn}`;it.querySelector('.list-info').onclick=()=>{const w=window.open('','_blank');w.document.write(`<html dir="rtl"><head><title>${esc(v.title)}</title><style>body{margin:0;background:#000;color:#fff;font-family:Vazirmatn,Tahoma,sans-serif}video{width:100%;height:100vh;background:#000}h2{padding:14px;margin:0;font-size:16px;background:#f0f5f0;color:#1a2b1a}p{padding:0 14px 14px;color:#6e806e;font-size:13px}</style></head><body><h2>${esc(v.title)}</h2><video src="${esc(v.video_url)}" autoplay controls></video>${v.description?`<p>${esc(v.description)}</p>`:''}</body></html>`)};const delBtnEl=it.querySelector('.bot-del');if(delBtnEl)delBtnEl.onclick=async(ev)=>{ev.stopPropagation();if(!confirm(t('deleteVideo')))return;if(v.storage_path){await sb.storage.from('edu-videos').remove([v.storage_path])}await sb.from('edu_videos').delete().eq('id',v.id);loadClassVideos()};list.appendChild(it)})}
-async function loadClassMembers(){if(!curClass)return;if(curClass.owner_email!==myEmail)return;const list=document.getElementById('cp-members-list');list.innerHTML='<div class="empty-state"><div class="icon">⏳</div></div>';const members=curClass.members||[];await loadAllNames([curClass.owner_email,...members]);list.innerHTML='';const teacherName=namesCache[curClass.owner_email]||curClass.owner_email.split('@')[0];const teacherItem=document.createElement('div');teacherItem.className='list-item';teacherItem.innerHTML=`<div class="list-avatar" style="background:linear-gradient(135deg,#f59e0b,#f97316)">${ini(teacherName)}</div><div class="list-info"><div class="list-name">${esc(teacherName)}</div><div class="list-sub">${esc(curClass.owner_email)}</div></div><span style="font-size:10px;background:#5bae6e;color:#fff;padding:2px 8px;border-radius:8px;font-weight:700">${t('teacher')}</span>`;list.appendChild(teacherItem);if(!members.length){const empty=document.createElement('div');empty.className='empty-state';empty.style.padding='30px 20px';empty.innerHTML='<div class="icon" style="font-size:40px">👥</div><h3>'+t('emptyMembers')+'</h3>';list.appendChild(empty);return}members.forEach(em=>{const dispName=namesCache[em]||em.split('@')[0];const it=document.createElement('div');it.className='list-item';it.innerHTML=`<div class="list-avatar">${ini(dispName)}</div><div class="list-info"><div class="list-name">${esc(dispName)}</div><div class="list-sub">${esc(em)}</div></div><button class="bot-del" style="padding:6px 12px;border:none;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;background:rgba(239,68,68,.15);color:#ef4444">${t('delete')}</button>`;it.querySelector('.bot-del').onclick=async()=>{if(!confirm(t('deleteStudent')))return;const newMembers=members.filter(x=>x!==em);const{error}=await sb.from('education').update({members:newMembers}).eq('id',curClass.id);if(error){alert(t('error')+': '+error.message);return}curClass.members=newMembers;loadClassMembers()};list.appendChild(it)})}
+document.getElementById('v-add-btn').onclick=async()=>{if(!curClass){alert(t('error'));return}if(!nxIsEducationTeacher(curClass)){alert(t('onlyTeacher'));return}const ti=document.getElementById('v-title').value.trim();const d=document.getElementById('v-desc').value.trim();if(!ti){alert(t('videoTitleLbl'));return}const btn=document.getElementById('v-add-btn');btn.disabled=true;if(vMode==='link'){const u=document.getElementById('v-url').value.trim();if(!u){alert(t('videoUrlLbl'));btn.disabled=false;return}if(!/^https?:\/\//i.test(u)){alert(lang==='fa'?'لینک باید با http یا https شروع بشه':'URL must start with http or https');btn.disabled=false;return}btn.textContent='...';const{error}=await sb.from('edu_videos').insert({class_id:curClass.id,title:ti,description:d,video_url:u,owner_email:myEmail,mime_type:'link'});btn.disabled=false;btn.textContent=t('add');if(error){alert(t('error')+': '+error.message);return}closeModal('add-video-modal');loadClassVideos();if(document.getElementById('virtual-class')?.classList.contains('show'))loadVcProjectorLibrary();return}if(!vFile){alert(t('nothingSelected'));btn.disabled=false;return}btn.textContent=t('loading');document.getElementById('v-upload-progress').style.display='block';const ext=vFile.name.split('.').pop()||'mp4';const fn=`edu-${curClass.id}-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;try{const{error:ue}=await sb.storage.from('edu-videos').upload(fn,vFile,{contentType:vFile.type||'video/mp4',cacheControl:'3600',upsert:false});if(ue){alert(t('error')+': '+ue.message);btn.disabled=false;btn.textContent=t('add');document.getElementById('v-upload-progress').style.display='none';return}let prog=0;const int=setInterval(()=>{prog=Math.min(prog+15,100);document.getElementById('v-progress-bar').style.width=prog+'%';document.getElementById('v-progress-text').textContent=prog+'%';if(prog>=100)clearInterval(int)},150);await new Promise(r=>setTimeout(r,800));const{data:ud}=sb.storage.from('edu-videos').getPublicUrl(fn);const{error:ie}=await sb.from('edu_videos').insert({class_id:curClass.id,title:ti,description:d,video_url:ud.publicUrl,owner_email:myEmail,storage_path:fn,file_size:vFile.size,mime_type:vFile.type||'video/mp4'});if(ie){alert(t('error')+': '+ie.message);await sb.storage.from('edu-videos').remove([fn]);btn.disabled=false;btn.textContent=t('add');return}closeModal('add-video-modal');vFile=null;loadClassVideos();if(document.getElementById('virtual-class')?.classList.contains('show'))loadVcProjectorLibrary()}catch(err){alert(t('error')+': '+err.message);btn.disabled=false;btn.textContent=t('add');document.getElementById('v-upload-progress').style.display='none'}};
+async function loadClassVideos(){if(!curClass)return;const list=document.getElementById('cp-videos-list');list.innerHTML='<div class="empty-state"><div class="icon">⏳</div></div>';const{data}=await sb.from('edu_videos').select('*').eq('class_id',curClass.id).order('created_at',{ascending:false});if(!data?.length){list.innerHTML='<div class="empty-state"><div class="icon">🎬</div><h3>'+t('emptyVideo')+'</h3></div>';return}const isOwner=nxIsEducationTeacher(curClass);list.innerHTML='';data.forEach(v=>{const it=document.createElement('div');it.className='list-item';const isUploaded=v.storage_path&&v.mime_type!=='link';const badge=isUploaded?`<span style="font-size:9px;background:#5bae6e;color:#fff;padding:2px 6px;border-radius:6px;font-weight:700">${lang==='fa'?'آپلود شده':'Uploaded'}</span>`:`<span style="font-size:9px;background:#5bae6e;color:#fff;padding:2px 6px;border-radius:6px;font-weight:700">${lang==='fa'?'لینک':'Link'}</span>`;const delBtn=(isOwner&&nxEduCanonicalIdentity(v.owner_email)===nxEduCanonicalIdentity(myEmail))?`<button class="bot-del" style="padding:6px 12px;border:none;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;background:rgba(239,68,68,.15);color:#ef4444">${t('delete')}</button>`:'';it.innerHTML=`<div class="list-avatar" style="font-size:22px">🎬</div><div class="list-info"><div class="list-name">${esc(v.title)} ${badge}</div><div class="list-sub">${esc(v.description||'—')}${v.file_size?' • '+fmtSz(v.file_size):''}</div></div>${delBtn}`;it.querySelector('.list-info').onclick=()=>{const w=window.open('','_blank');w.document.write(`<html dir="rtl"><head><title>${esc(v.title)}</title><style>body{margin:0;background:#000;color:#fff;font-family:Vazirmatn,Tahoma,sans-serif}video{width:100%;height:100vh;background:#000}h2{padding:14px;margin:0;font-size:16px;background:#f0f5f0;color:#1a2b1a}p{padding:0 14px 14px;color:#6e806e;font-size:13px}</style></head><body><h2>${esc(v.title)}</h2><video src="${esc(v.video_url)}" autoplay controls></video>${v.description?`<p>${esc(v.description)}</p>`:''}</body></html>`)};const delBtnEl=it.querySelector('.bot-del');if(delBtnEl)delBtnEl.onclick=async(ev)=>{ev.stopPropagation();if(!confirm(t('deleteVideo')))return;if(v.storage_path){await sb.storage.from('edu-videos').remove([v.storage_path])}await sb.from('edu_videos').delete().eq('id',v.id);loadClassVideos()};list.appendChild(it)})}
+async function loadClassMembers(){if(!curClass)return;if(!nxIsEducationTeacher(curClass))return;const list=document.getElementById('cp-members-list');list.innerHTML='<div class="empty-state"><div class="icon">⏳</div></div>';const members=curClass.members||[];await loadAllNames([curClass.owner_email,...members]);list.innerHTML='';const teacherName=namesCache[curClass.owner_email]||curClass.owner_email.split('@')[0];const teacherItem=document.createElement('div');teacherItem.className='list-item';teacherItem.innerHTML=`<div class="list-avatar" style="background:linear-gradient(135deg,#f59e0b,#f97316)">${ini(teacherName)}</div><div class="list-info"><div class="list-name">${esc(teacherName)}</div><div class="list-sub">${esc(curClass.owner_email)}</div></div><span style="font-size:10px;background:#5bae6e;color:#fff;padding:2px 8px;border-radius:8px;font-weight:700">${t('teacher')}</span>`;list.appendChild(teacherItem);if(!members.length){const empty=document.createElement('div');empty.className='empty-state';empty.style.padding='30px 20px';empty.innerHTML='<div class="icon" style="font-size:40px">👥</div><h3>'+t('emptyMembers')+'</h3>';list.appendChild(empty);return}members.forEach(em=>{const dispName=namesCache[em]||em.split('@')[0];const it=document.createElement('div');it.className='list-item';it.innerHTML=`<div class="list-avatar">${ini(dispName)}</div><div class="list-info"><div class="list-name">${esc(dispName)}</div><div class="list-sub">${esc(em)}</div></div><button class="bot-del" style="padding:6px 12px;border:none;border-radius:8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;background:rgba(239,68,68,.15);color:#ef4444">${t('delete')}</button>`;it.querySelector('.bot-del').onclick=async()=>{if(!confirm(t('deleteStudent')))return;const newMembers=members.filter(x=>x!==em);const{error}=await sb.from('education').update({members:newMembers}).eq('id',curClass.id);if(error){alert(t('error')+': '+error.message);return}curClass.members=newMembers;loadClassMembers()};list.appendChild(it)})}
 async function loadWallet(){const el=document.getElementById('wallet-bal');if(!el)return;const{data}=await sb.from('wallets').select('balance').eq('user_email',myEmail).maybeSingle();const bal=data?.balance||0;el.textContent=Number(bal).toLocaleString(lang==='fa'?'fa-IR':'en-US')+(lang==='fa'?' تومان':' Toman')}
 
 // ============================================================
 // تماس (LiveKit)
 // ============================================================
 const LK_URL='wss://tms-bxlk0q2o.livekit.cloud';
-const LK_KEY='APIBhvnBREQa54D';
-const LK_SECRET='18fup4uYJKd3zv7JLeY2JLAPpxtlpi7RvGOEBZcGrQh';
 let lkRoom=null;
 let callMediaMode='audio';
-async function generateLKToken(roomName,identity){const header={alg:'HS256',typ:'JWT'};const now=Math.floor(Date.now()/1000);const payload={exp:now+3600,iss:LK_KEY,sub:identity,nbf:now-10,name:identity,video:{roomJoin:true,room:roomName,canPublish:true,canSubscribe:true,canPublishData:true}};const enc=s=>btoa(JSON.stringify(s)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');const headerB64=enc(header);const payloadB64=enc(payload);const data=headerB64+'.'+payloadB64;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(LK_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(data));const sigB64=btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');return data+'.'+sigB64}
+// LiveKit credentials are issued server-side. Never place the LiveKit API secret in this file.
+async function generateLKToken(roomName,identity,options={}){
+  const sessionToken=localStorage.getItem('nx_session_token');
+  if(!savedPhone||!sessionToken)throw new Error('نشست امن معتبر نیست؛ دوباره وارد نکسوم شو.');
+  const {data,error}=await sb.functions.invoke('livekit-token',{body:{
+    phone:savedPhone,sessionToken,roomName,identity,
+    classId:options.classId||null,callMode:options.callMode||'audio'
+  }});
+  if(error)throw new Error(error.message||'دریافت مجوز LiveKit ناموفق بود');
+  if(!data?.token||!data?.livekitUrl)throw new Error(data?.error||'پاسخ سرور LiveKit ناقص است');
+  return data;
+}
 window.closeCallChoice=()=>document.getElementById('call-choice-overlay').classList.remove('show');
 window.chooseCallMode=(mode)=>{callMediaMode=mode;closeCallChoice();const btn=document.getElementById('call-start-btn');if(!btn.dataset.room){alert(t('error'));return}startCall(btn.dataset.room,btn.dataset.name,btn.dataset.type||'group',mode)};
-window.startCall=async(roomName,displayName,callType,mode='audio')=>{if(!roomName){alert(t('error'));return}callMediaMode=mode;try{document.getElementById('call-modal').classList.toggle('video-mode',mode==='video');document.getElementById('call-modal').classList.add('show');document.getElementById('call-title').textContent=(mode==='video'?'📹 ':'📞 ')+(callType==='private'?t('callPrivate')+' - '+displayName:(displayName||t('callGroup')));document.getElementById('call-sub').textContent=t('callConnecting');document.getElementById('call-status').textContent=mode==='video'?'در حال آماده‌سازی دوربین...':'تماس صوتی';document.getElementById('call-participants').innerHTML='';const identity=myEmail.split('@')[0]+'_'+Date.now();const token=await generateLKToken(roomName,identity);lkRoom=new LivekitClient.Room({adaptiveStream:true,dynacast:true,autoSubscribe:true,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},videoCaptureDefaults:{resolution:LivekitClient.VideoPresets.h720}});lkRoom.on(LivekitClient.RoomEvent.ParticipantConnected,(participant)=>{renderParticipants();const rawName=participant.identity.split('_')[0];const callerName=namesCache[rawName]||rawName;const cType=callStartBtn.dataset.type;if(cType==='private'){notifyIncomingCall(callerName,rawName)}});lkRoom.on(LivekitClient.RoomEvent.ParticipantDisconnected,()=>renderParticipants());lkRoom.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind==='audio'){const el=track.attach();el.autoplay=true;el.style.display='none';document.body.appendChild(el);el.play().catch(()=>{})}renderParticipants()});lkRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>{track.detach();renderParticipants()});lkRoom.on(LivekitClient.RoomEvent.TrackPublished,()=>renderParticipants());lkRoom.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,()=>renderParticipants());lkRoom.on(LivekitClient.RoomEvent.Disconnected,()=>{if(lkRoom)endCall()});await lkRoom.connect(LK_URL,token);document.getElementById('call-sub').textContent=t('callConnected');await lkRoom.localParticipant.setMicrophoneEnabled(true);if(mode==='video'){await lkRoom.localParticipant.setCameraEnabled(true)}else{await lkRoom.localParticipant.setCameraEnabled(false)}renderParticipants();updateMicBtn()}catch(e){alert(t('callError')+': '+e.message);endCall()}};
+window.startCall=async(roomName,displayName,callType,mode='audio')=>{if(!roomName){alert(t('error'));return}callMediaMode=mode;try{document.getElementById('call-modal').classList.toggle('video-mode',mode==='video');document.getElementById('call-modal').classList.add('show');document.getElementById('call-title').textContent=(mode==='video'?'📹 ':'📞 ')+(callType==='private'?t('callPrivate')+' - '+displayName:(displayName||t('callGroup')));document.getElementById('call-sub').textContent=t('callConnecting');document.getElementById('call-status').textContent=mode==='video'?'در حال آماده‌سازی دوربین...':'تماس صوتی';document.getElementById('call-participants').innerHTML='';const identity=myEmail.split('@')[0]+'_'+Date.now();const lkAuth=await generateLKToken(roomName,identity,{callMode:mode});lkRoom=new LivekitClient.Room({adaptiveStream:true,dynacast:true,autoSubscribe:true,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},videoCaptureDefaults:{resolution:LivekitClient.VideoPresets.h720}});lkRoom.on(LivekitClient.RoomEvent.ParticipantConnected,(participant)=>{renderParticipants();const rawName=participant.identity.split('_')[0];const callerName=namesCache[rawName]||rawName;const cType=callStartBtn.dataset.type;if(cType==='private'){notifyIncomingCall(callerName,rawName)}});lkRoom.on(LivekitClient.RoomEvent.ParticipantDisconnected,()=>renderParticipants());lkRoom.on(LivekitClient.RoomEvent.TrackSubscribed,(track)=>{if(track.kind==='audio'){const el=track.attach();el.autoplay=true;el.style.display='none';document.body.appendChild(el);el.play().catch(()=>{})}renderParticipants()});lkRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track)=>{track.detach();renderParticipants()});lkRoom.on(LivekitClient.RoomEvent.TrackPublished,()=>renderParticipants());lkRoom.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,()=>renderParticipants());lkRoom.on(LivekitClient.RoomEvent.Disconnected,()=>{if(lkRoom)endCall()});await lkRoom.connect(lkAuth.livekitUrl||LK_URL,lkAuth.token);document.getElementById('call-sub').textContent=t('callConnected');await lkRoom.localParticipant.setMicrophoneEnabled(true);if(mode==='video'){await lkRoom.localParticipant.setCameraEnabled(true)}else{await lkRoom.localParticipant.setCameraEnabled(false)}renderParticipants();updateMicBtn()}catch(e){alert(t('callError')+': '+e.message);endCall()}};
 window.startCallFromChat=()=>{const btn=document.getElementById('call-start-btn');if(!btn.dataset.room){alert(t('error'));return}document.getElementById('call-choice-overlay').classList.add('show')};
 function renderParticipants(){if(!lkRoom)return;const cont=document.getElementById('call-participants');cont.innerHTML='';const all=[lkRoom.localParticipant,...Array.from(lkRoom.remoteParticipants.values())];all.forEach(p=>{const isLocal=p===lkRoom.localParticipant;const isSpeaking=p.isSpeaking;const isMuted=!p.isMicrophoneEnabled;const rawName=p.identity.split('_')[0];const name=isLocal?t('you'):(namesCache[rawName]||rawName);const initial=(name||'?').charAt(0).toUpperCase();const d=document.createElement('div');d.className='participant'+(isSpeaking?' speaking':'');d.innerHTML=`<div class="participant-avatar">${initial}${isMuted?'<div class="participant-muted">🔇</div>':''}</div><div class="participant-name">${esc(name)}</div>`;for(const pub of p.trackPublications.values()){if(pub.kind==='video'&&pub.track){const video=pub.track.attach();video.autoplay=true;video.playsInline=true;video.muted=isLocal;d.classList.add('has-video');d.appendChild(video);video.play().catch(()=>{})}}cont.appendChild(d)})}
 window.toggleMic=async()=>{if(!lkRoom)return;const enabled=lkRoom.localParticipant.isMicrophoneEnabled;await lkRoom.localParticipant.setMicrophoneEnabled(!enabled);updateMicBtn();renderParticipants()};
@@ -3302,7 +3392,7 @@ document.getElementById('call-end-btn').onclick=endCall;
 // ============================================================
 // کلاس مجازی
 // ============================================================
-let vcRoom=null;let vcChannel=null;let vcClass=null;let vcIsTeacher=false;
+let vcRoom=null;let vcChannel=null;let vcClass=null;let vcIsTeacher=false;let vcProjectorLibrary=[];let vcProjectorSyncTimer=null;let vcProjectorApplyingRemote=false;let vcProjectorLastSentAt=0;let vcProjectorState=null;
 let vcCanvas,vcCtx;let vcDrawing=false,vcLastX=0,vcLastY=0;let vcTool='pen';let vcColor='#5bae6e';
 const vcStrokes=[];const vcMutedStudents=new Set();const vcWriters=new Set();const vcBoardImages=[];
 let vcAllCanWrite=false;
@@ -3313,10 +3403,66 @@ document.getElementById('vc-board-file')?.addEventListener('change',async(e)=>{c
 function addBoardImage(imgData,isRemote=false){const layer=document.getElementById('vc-image-layer');if(!layer)return;const existing=document.getElementById('vcimg_'+imgData.id);if(existing)existing.remove();const wrap=document.createElement('div');wrap.className='vc-board-img';wrap.id='vcimg_'+imgData.id;wrap.dataset.imgid=imgData.id;wrap.style.left=imgData.x+'px';wrap.style.top=imgData.y+'px';wrap.style.width=imgData.w+'px';wrap.style.height=imgData.h+'px';const img=document.createElement('img');img.src=imgData.data;img.style.cssText='width:100%;height:100%;object-fit:contain;border-radius:6px;pointer-events:none;display:block';wrap.appendChild(img);const delBtn=document.createElement('div');delBtn.className='vc-img-delete';delBtn.textContent='✕';delBtn.onclick=(e)=>{e.stopPropagation();removeBoardImage(imgData.id)};wrap.appendChild(delBtn);const resizeHandle=document.createElement('div');resizeHandle.className='vc-img-resize';resizeHandle.textContent='⤡';wrap.appendChild(resizeHandle);let isDragging=false,startX=0,startY=0,origX=0,origY=0;const startDrag=(e)=>{if(!vcIsTeacher)return;e.preventDefault();document.querySelectorAll('.vc-board-img').forEach(el=>el.classList.remove('selected'));wrap.classList.add('selected');const touch=e.touches?e.touches[0]:e;isDragging=true;startX=touch.clientX;startY=touch.clientY;origX=parseInt(wrap.style.left);origY=parseInt(wrap.style.top)};const moveDrag=(e)=>{if(!isDragging)return;e.preventDefault();const touch=e.touches?e.touches[0]:e;const dx=touch.clientX-startX;const dy=touch.clientY-startY;wrap.style.left=(origX+dx)+'px';wrap.style.top=(origY+dy)+'px'};const endDrag=()=>{if(!isDragging)return;isDragging=false;imgData.x=parseInt(wrap.style.left);imgData.y=parseInt(wrap.style.top);if(vcChannel&&vcIsTeacher){vcChannel.send({type:'broadcast',event:'board-image-move',payload:{id:imgData.id,x:imgData.x,y:imgData.y}})}};wrap.addEventListener('mousedown',startDrag);wrap.addEventListener('touchstart',startDrag,{passive:false});document.addEventListener('mousemove',moveDrag);document.addEventListener('touchmove',moveDrag,{passive:false});document.addEventListener('mouseup',endDrag);document.addEventListener('touchend',endDrag);let isResizing=false,startRX=0,startRY=0,origW=0,origH=0;const startResize=(e)=>{if(!vcIsTeacher)return;e.stopPropagation();e.preventDefault();isResizing=true;const t=e.touches?e.touches[0]:e;startRX=t.clientX;startRY=t.clientY;origW=parseInt(wrap.style.width);origH=parseInt(wrap.style.height)};resizeHandle.addEventListener('mousedown',startResize);resizeHandle.addEventListener('touchstart',startResize,{passive:false});const doResize=(e)=>{if(!isResizing)return;e.preventDefault();const t=e.touches?e.touches[0]:e;const dx=t.clientX-startRX;const dy=t.clientY-startRY;const newW=Math.max(80,origW+dx);const newH=Math.max(80,origH+dy);wrap.style.width=newW+'px';wrap.style.height=newH+'px'};const endResize=()=>{if(!isResizing)return;isResizing=false;imgData.w=parseInt(wrap.style.width);imgData.h=parseInt(wrap.style.height);if(vcChannel&&vcIsTeacher){vcChannel.send({type:'broadcast',event:'board-image-resize',payload:{id:imgData.id,w:imgData.w,h:imgData.h}})}};document.addEventListener('mousemove',doResize);document.addEventListener('touchmove',doResize,{passive:false});document.addEventListener('mouseup',endResize);document.addEventListener('touchend',endResize);layer.appendChild(wrap);vcBoardImages.push(imgData)}
 function removeBoardImage(id){if(!vcIsTeacher){alert('فقط معلم می‌تواند عکس حذف کند');return}const el=document.getElementById('vcimg_'+id);if(el)el.remove();const idx=vcBoardImages.findIndex(i=>i.id===id);if(idx>-1)vcBoardImages.splice(idx,1);if(vcChannel){vcChannel.send({type:'broadcast',event:'board-image-delete',payload:{id}})}};
 function clearAllBoardImages(){const layer=document.getElementById('vc-image-layer');if(layer)layer.innerHTML='';vcBoardImages.length=0;if(vcChannel&&vcIsTeacher){vcChannel.send({type:'broadcast',event:'board-image-clear',payload:{}})}};
-window.enterVirtualClass=async()=>{if(!curClass){alert(t('error'));return}const imgLayer=document.getElementById('vc-image-layer');if(imgLayer)imgLayer.innerHTML='';vcBoardImages.length=0;try{const tmpStream=await navigator.mediaDevices.getUserMedia({audio:true});tmpStream.getTracks().forEach(t=>t.stop())}catch(e){alert(lang==='fa'?'دسترسی به میکروفون داده نشد. لطفاً اجازه بده.':'Microphone access denied. Please allow.');return}vcClass=curClass;vcIsTeacher=(curClass.owner_email===myEmail);if(!vcIsTeacher)vcMutedStudents.add(myEmail);document.getElementById('vc-title').textContent='📚 '+(curClass.name||'کلاس');document.getElementById('virtual-class').classList.add('show');setTimeout(initWhiteboard,80);setupVcChannel();const roomName='edu_'+curClass.id;try{await startVcAudio(roomName)}catch(e){alert('خطا در اتصال صوتی: '+e.message)}updateVcWriteUI();setTimeout(()=>{if(vcRoom&&!vcRoom.canPlayAudio){showVcUnlockBtn()}},1500);updateMyStatus({chat_id:'vc_'+curClass.id})};
-window.exitVirtualClass=async()=>{document.getElementById('virtual-class').classList.remove('show');hideVcUnlockBtn();if(vcChannel){sb.removeChannel(vcChannel);vcChannel=null}if(vcRoom){try{await vcRoom.disconnect()}catch(e){}vcRoom=null}vcStrokes.length=0;vcMutedStudents.clear();vcWriters.clear();vcAllCanWrite=false;const imgLayer=document.getElementById('vc-image-layer');if(imgLayer)imgLayer.innerHTML='';vcBoardImages.length=0;updateMyStatus({chat_id:null})};
-window.switchVcTab=tab=>{document.querySelectorAll('.vc-tab').forEach(b=>b.classList.toggle('active',b.dataset.vc===tab));document.querySelectorAll('.vc-panel').forEach(p=>p.classList.remove('active'));document.getElementById('vc-'+tab).classList.add('active');if(tab==='students')renderVcStudents();if(tab==='board')setTimeout(()=>resizeCanvas(),50)};
-async function startVcAudio(roomName){const identity=myEmail.split('@')[0]+'_'+Date.now();const token=await generateLKToken(roomName,identity);vcRoom=new LivekitClient.Room({adaptiveStream:true,dynacast:true,autoSubscribe:true,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});vcRoom.on(LivekitClient.RoomEvent.ParticipantConnected,()=>renderVcStudents());vcRoom.on(LivekitClient.RoomEvent.ParticipantDisconnected,()=>renderVcStudents());vcRoom.on(LivekitClient.RoomEvent.TrackSubscribed,track=>{if(track.kind==='audio'){const el=track.attach();el.autoplay=true;el.style.display='none';el.volume=1.0;document.body.appendChild(el);el.play().catch(err=>{showVcUnlockBtn()})}renderVcStudents()});vcRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,track=>{track.detach();renderVcStudents()});vcRoom.on(LivekitClient.RoomEvent.TrackMuted,pub=>{if(pub.kind==='audio')renderVcStudents()});vcRoom.on(LivekitClient.RoomEvent.TrackUnmuted,pub=>{if(pub.kind==='audio')renderVcStudents()});vcRoom.on(LivekitClient.RoomEvent.TrackPublished,pub=>{if(pub.kind==='audio'){pub.setSubscribed(true).catch(()=>{});renderVcStudents()}});vcRoom.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,()=>renderVcStudents());vcRoom.on(LivekitClient.RoomEvent.Disconnected,()=>{if(document.getElementById('virtual-class').classList.contains('show')){setTimeout(()=>{try{startVcAudio(roomName)}catch(e){}},1500)}});vcRoom.on(LivekitClient.RoomEvent.AudioPlaybackStatusChanged,()=>{if(!vcRoom.canPlayAudio){showVcUnlockBtn()}else{hideVcUnlockBtn()}});await vcRoom.connect(LK_URL,token);if(!vcRoom.canPlayAudio){showVcUnlockBtn()}for(const p of vcRoom.remoteParticipants.values()){for(const pub of p.trackPublications.values()){if(pub.kind==='audio'&&pub.trackSid){try{await pub.setSubscribed(true);if(pub.track){const el=pub.track.attach();el.autoplay=true;el.style.display='none';document.body.appendChild(el);el.play().catch(()=>{showVcUnlockBtn()})}}catch(e){}}}}if(vcIsTeacher){await vcRoom.localParticipant.setMicrophoneEnabled(true)}else{await vcRoom.localParticipant.setMicrophoneEnabled(false);vcMutedStudents.add(myEmail)}updateVcMicBtn();renderVcStudents()}
+window.enterVirtualClass=async()=>{if(!curClass){alert(t('error'));return}const imgLayer=document.getElementById('vc-image-layer');if(imgLayer)imgLayer.innerHTML='';vcBoardImages.length=0;try{const tmpStream=await navigator.mediaDevices.getUserMedia({audio:true});tmpStream.getTracks().forEach(t=>t.stop())}catch(e){alert(lang==='fa'?'دسترسی به میکروفون داده نشد. لطفاً اجازه بده.':'Microphone access denied. Please allow.');return}vcClass=curClass;vcIsTeacher=nxIsEducationTeacher(curClass);if(!vcIsTeacher)vcMutedStudents.add(myEmail);updateVcMediaControls();document.getElementById('vc-title').textContent='📚 '+(curClass.name||'کلاس');document.getElementById('virtual-class').classList.add('show');setTimeout(initWhiteboard,80);setupVcChannel();const roomName='edu_'+curClass.id;try{await startVcAudio(roomName)}catch(e){alert('خطا در اتصال صوتی: '+e.message)}updateVcWriteUI();setTimeout(()=>{if(vcRoom&&!vcRoom.canPlayAudio){showVcUnlockBtn()}},1500);updateMyStatus({chat_id:'vc_'+curClass.id})};
+window.exitVirtualClass=async()=>{document.getElementById('virtual-class').classList.remove('show');hideVcUnlockBtn();if(vcIsTeacher&&vcProjectorState)await broadcastVcProjectorState('stop');if(vcProjectorSyncTimer){clearInterval(vcProjectorSyncTimer);vcProjectorSyncTimer=null}if(vcChannel){sb.removeChannel(vcChannel);vcChannel=null}if(vcRoom){try{if(vcRoom.localParticipant?.isScreenShareEnabled)await vcRoom.localParticipant.setScreenShareEnabled(false)}catch(e){}try{await vcRoom.disconnect()}catch(e){}vcRoom=null}clearVcScreenStage();vcProjectorState=null;vcStrokes.length=0;vcMutedStudents.clear();vcWriters.clear();vcAllCanWrite=false;const imgLayer=document.getElementById('vc-image-layer');if(imgLayer)imgLayer.innerHTML='';vcBoardImages.length=0;updateMyStatus({chat_id:null})};
+window.switchVcTab=tab=>{document.querySelectorAll('.vc-tab').forEach(b=>b.classList.toggle('active',b.dataset.vc===tab));document.querySelectorAll('.vc-panel').forEach(p=>p.classList.remove('active'));const panel=document.getElementById('vc-'+tab);if(panel)panel.classList.add('active');if(tab==='students')renderVcStudents();if(tab==='board')setTimeout(()=>resizeCanvas(),50);if(tab==='projector')loadVcProjectorLibrary()};
+async function startVcAudio(roomName){
+  const identity=myEmail.split('@')[0]+'_'+Date.now();
+  const lkAuth=await generateLKToken(roomName,identity,{classId:vcClass.id});
+  const localTeacherMatch=nxIsEducationTeacher(vcClass);
+  vcIsTeacher=typeof lkAuth.teacher==='boolean'?lkAuth.teacher:localTeacherMatch;
+  if(typeof lkAuth.teacher==='boolean'&&lkAuth.teacher!==localTeacherMatch){console.warn('Nexom education role differs between browser and LiveKit token service',{browserTeacher:localTeacherMatch,serverTeacher:lkAuth.teacher,classId:vcClass.id,owner:vcClass.owner_email,account:myEmail});}
+  if(!vcIsTeacher)vcMutedStudents.add(myEmail);
+  updateVcMediaControls();
+  vcRoom=new LivekitClient.Room({adaptiveStream:true,dynacast:true,autoSubscribe:true,audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  vcRoom.on(LivekitClient.RoomEvent.ParticipantConnected,(participant)=>{renderVcStudents();if(vcIsTeacher&&vcProjectorState)setTimeout(()=>broadcastVcProjectorState('sync'),900)});
+  vcRoom.on(LivekitClient.RoomEvent.DataReceived,(payload,participant,kind,topic)=>{
+    if(vcIsTeacher||topic!=='edu-projector'||!participant||!vcClass)return;
+    const teacherPrefix=String(vcClass.owner_email||'').split('@')[0]+'_';
+    if(!participant.identity.startsWith(teacherPrefix))return;
+    try{const msg=JSON.parse(new TextDecoder().decode(payload));if(msg?.type==='projector-state')applyVcProjectorState(msg.state)}catch(e){console.warn('Invalid projector state packet',e)}
+  });
+  vcRoom.on(LivekitClient.RoomEvent.ParticipantDisconnected,()=>renderVcStudents());
+  vcRoom.on(LivekitClient.RoomEvent.TrackSubscribed,(track,publication)=>{
+    const source=publication?.source;
+    if(track.kind==='audio'){
+      const el=track.attach();el.autoplay=true;el.style.display='none';el.volume=1.0;document.body.appendChild(el);
+      el.play().catch(()=>{showVcUnlockBtn()});
+      if(source===LivekitClient.Track.Source.ScreenShareAudio){/* audio from the teacher's shared tab */}
+    }
+    if(track.kind==='video'&&(source===LivekitClient.Track.Source.ScreenShare||source==='screen_share'||!source))attachVcScreenTrack(track,false);
+    renderVcStudents();
+  });
+  vcRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed,(track,publication)=>{
+    const source=publication?.source;
+    const detached=track.detach();if(Array.isArray(detached))detached.forEach(el=>el.remove());
+    if(track.kind==='video'&&(source===LivekitClient.Track.Source.ScreenShare||source==='screen_share'||!source)){
+      clearVcScreenStage();const st=document.getElementById('vc-screen-status');if(st)st.textContent='اشتراک صفحه پایان یافت';
+    }
+    renderVcStudents();
+  });
+  vcRoom.on(LivekitClient.RoomEvent.TrackMuted,pub=>{if(pub.kind==='audio')renderVcStudents()});
+  vcRoom.on(LivekitClient.RoomEvent.TrackUnmuted,pub=>{if(pub.kind==='audio')renderVcStudents()});
+  vcRoom.on(LivekitClient.RoomEvent.TrackPublished,pub=>{if(pub.kind==='audio'){pub.setSubscribed(true).catch(()=>{});renderVcStudents()}});
+  vcRoom.on(LivekitClient.RoomEvent.LocalTrackUnpublished,pub=>{
+    if(pub?.source===LivekitClient.Track.Source.ScreenShare||pub?.source==='screen_share'){
+      clearVcScreenStage();const st=document.getElementById('vc-screen-status');if(st)st.textContent='اشتراک صفحه پایان یافت';updateVcMediaControls();
+    }
+  });
+  vcRoom.on(LivekitClient.RoomEvent.ActiveSpeakersChanged,()=>renderVcStudents());
+  vcRoom.on(LivekitClient.RoomEvent.Disconnected,()=>{if(document.getElementById('virtual-class').classList.contains('show')){setTimeout(()=>{if(!vcRoom&&vcClass){startVcAudio(roomName).catch(e=>console.warn('LiveKit reconnect failed',e))}},1500)}});
+  vcRoom.on(LivekitClient.RoomEvent.AudioPlaybackStatusChanged,()=>{if(!vcRoom.canPlayAudio){showVcUnlockBtn()}else{hideVcUnlockBtn()}});
+  await vcRoom.connect(lkAuth.livekitUrl||LK_URL,lkAuth.token);
+  if(!vcRoom.canPlayAudio)showVcUnlockBtn();
+  for(const p of vcRoom.remoteParticipants.values()){
+    for(const pub of p.trackPublications.values()){
+      if(pub.kind==='audio'&&pub.trackSid){try{await pub.setSubscribed(true);if(pub.track){const el=pub.track.attach();el.autoplay=true;el.style.display='none';document.body.appendChild(el);el.play().catch(()=>showVcUnlockBtn())}}catch(e){}}
+      if(pub.kind==='video'&&pub.trackSid){try{await pub.setSubscribed(true);if(pub.track)attachVcScreenTrack(pub.track,false)}catch(e){}}
+    }
+  }
+  if(vcIsTeacher){await vcRoom.localParticipant.setMicrophoneEnabled(true)}else{await vcRoom.localParticipant.setMicrophoneEnabled(false);vcMutedStudents.add(myEmail)}
+  updateVcMicBtn();updateVcMediaControls();renderVcStudents();
+}
 window.toggleVcMic=async()=>{if(!vcRoom)return;if(!vcIsTeacher){const note=document.getElementById('vc-mic-locked-note');if(note){note.style.display='block';setTimeout(()=>{note.style.display='none'},2500)}return}const enabled=vcRoom.localParticipant.isMicrophoneEnabled;await vcRoom.localParticipant.setMicrophoneEnabled(!enabled);updateVcMicBtn();renderVcStudents();vcChannel?.send({type:'broadcast',event:'mic-state',payload:{email:myEmail,muted:enabled}})};
 function updateVcMicBtn(){const btn=document.getElementById('vc-mic-btn');if(!btn||!vcRoom)return;const on=vcRoom.localParticipant.isMicrophoneEnabled;btn.classList.toggle('muted',!on);if(vcIsTeacher){btn.textContent=on?'🎤':'🔇';btn.style.opacity='1';btn.classList.remove('locked');btn.title=on?'بستن میکروفون':'باز کردن میکروفون'}else{const isAllowed=!vcMutedStudents.has(myEmail);if(isAllowed){btn.textContent=on?'🎤':'🔇';btn.style.opacity='1';btn.classList.remove('locked');btn.title=on?'بستن میکروفون':'باز کردن میکروفون'}else{btn.textContent='🔒';btn.style.opacity='.5';btn.classList.add('locked');btn.title='میکروفون توسط معلم قفل شده'}}}
 function canIWrite(){return vcIsTeacher||vcWriters.has(myEmail)}
@@ -3327,7 +3473,144 @@ function renderVcStudents(){const list=document.getElementById('vc-students-list
 function requestStudentMic(email,mute){if(!vcIsTeacher||!vcChannel)return;if(mute)vcMutedStudents.add(email);else vcMutedStudents.delete(email);vcChannel.send({type:'broadcast',event:'mic-command',payload:{target:email,mute}});addVcMessage({email:'system',name:'سیستم',text:(mute?'🔇 معلم میکروفون ':'🎤 معلم میکروفون ')+email.split('@')[0]+(mute?' را بست':' را باز کرد'),time:new Date().toISOString()});setTimeout(renderVcStudents,300)}
 function toggleStudentWrite(email){if(!vcIsTeacher||!vcChannel)return;const willGrant=!vcWriters.has(email);if(willGrant)vcWriters.add(email);else vcWriters.delete(email);vcChannel.send({type:'broadcast',event:'write-command',payload:{target:email,canWrite:willGrant,by:myEmail}});renderVcStudents();addVcMessage({email:'system',name:'سیستم',text:(willGrant?'✏️ معلم به ':'🚫 معلم اجازه‌ی نوشتن ')+email.split('@')[0]+(willGrant?' اجازه‌ی نوشتن روی تخته داد':' را از تخته گرفت'),time:new Date().toISOString()})}
 function toggleAllowAllWrite(){if(!vcIsTeacher||!vcChannel)return;vcAllCanWrite=!vcAllCanWrite;const btn=document.getElementById('vc-allow-all-btn');if(vcAllCanWrite){btn.textContent='🚫 لغو اجازه‌ی همه';btn.style.background='#ef4444';btn.style.color='#fff';const all=[vcClass.owner_email,...(vcClass.members||[])];all.forEach(e=>{if(e!==vcClass.owner_email)vcWriters.add(e)});vcChannel.send({type:'broadcast',event:'write-all',payload:{canWrite:true,by:myEmail}})}else{btn.textContent='✏️ اجازه به همه';btn.style.background='#f59e0b';btn.style.color='#fff';vcWriters.clear();vcChannel.send({type:'broadcast',event:'write-all',payload:{canWrite:false,by:myEmail}})}renderVcStudents();updateVcWriteUI()}
-function setupVcChannel(){if(vcChannel)sb.removeChannel(vcChannel);const chName='vc_'+vcClass.id;vcChannel=sb.channel(chName,{config:{broadcast:{self:true}}});vcChannel.on('broadcast',{event:'mic-command'},async ({payload})=>{if(vcIsTeacher)return;if(payload.target!==myEmail)return;if(!vcRoom)return;if(payload.mute)vcMutedStudents.add(myEmail);else vcMutedStudents.delete(myEmail);try{await vcRoom.localParticipant.setMicrophoneEnabled(!payload.mute);updateVcMicBtn();renderVcStudents();const note=document.getElementById('vc-mic-locked-note');if(note){note.style.display='block';note.style.background=payload.mute?'rgba(239,68,68,.15)':'rgba(91,174,110,.15)';note.style.color=payload.mute?'#ef4444':'#5bae6e';note.textContent=payload.mute?'🔒 معلم میکروفونت رو بست':'🎤 معلم بهت اجازه‌ی صحبت داد';setTimeout(()=>{note.style.display='none'},2500)}}catch(e){setTimeout(async()=>{try{await vcRoom.localParticipant.setMicrophoneEnabled(!payload.mute);updateVcMicBtn();renderVcStudents()}catch(e2){}},1000)}});vcChannel.on('broadcast',{event:'mic-state'},({payload})=>{if(payload.muted)vcMutedStudents.add(payload.email);else vcMutedStudents.delete(payload.email);renderVcStudents()});vcChannel.on('broadcast',{event:'write-command'},({payload})=>{if(payload.target!==myEmail)return;if(payload.canWrite){vcWriters.add(myEmail);const note=document.getElementById('vc-write-note');if(note){note.style.display='block';note.textContent='✏️ معلم به تو اجازه‌ی نوشتن روی تخته داد';setTimeout(()=>{note.style.display='none'},4000)}}else{vcWriters.delete(myEmail);const note=document.getElementById('vc-write-note');if(note){note.style.display='block';note.textContent='🚫 معلم اجازه‌ی نوشتن را گرفت';setTimeout(()=>{note.style.display='none'},4000)}}updateVcWriteUI();renderVcStudents()});vcChannel.on('broadcast',{event:'write-all'},({payload})=>{if(payload.canWrite){vcWriters.add(myEmail);vcAllCanWrite=true}else{vcWriters.delete(myEmail);vcAllCanWrite=false}updateVcWriteUI()});vcChannel.on('broadcast',{event:'chat'},({payload})=>{addVcMessage(payload)});vcChannel.on('broadcast',{event:'draw'},({payload})=>{drawLineLocal(payload);vcStrokes.push(payload)});vcChannel.on('broadcast',{event:'clear-board'},()=>{clearCanvasLocal()});vcChannel.on('broadcast',{event:'board-image'},({payload})=>{addBoardImage(payload,true)});vcChannel.on('broadcast',{event:'board-image-move'},({payload})=>{const el=document.getElementById('vcimg_'+payload.id);if(el){el.style.left=payload.x+'px';el.style.top=payload.y+'px';const imgData=vcBoardImages.find(i=>i.id===payload.id);if(imgData){imgData.x=payload.x;imgData.y=payload.y}}});vcChannel.on('broadcast',{event:'board-image-resize'},({payload})=>{const el=document.getElementById('vcimg_'+payload.id);if(el){el.style.width=payload.w+'px';el.style.height=payload.h+'px';const imgData=vcBoardImages.find(i=>i.id===payload.id);if(imgData){imgData.w=payload.w;imgData.h=payload.h}}});vcChannel.on('broadcast',{event:'board-image-delete'},({payload})=>{const el=document.getElementById('vcimg_'+payload.id);if(el)el.remove();const idx=vcBoardImages.findIndex(i=>i.id===payload.id);if(idx>-1)vcBoardImages.splice(idx,1)});vcChannel.on('broadcast',{event:'board-image-clear'},()=>{const layer=document.getElementById('vc-image-layer');if(layer)layer.innerHTML='';vcBoardImages.length=0});vcChannel.on('broadcast',{event:'presence'},({payload})=>{if(!namesCache[payload.email])namesCache[payload.email]=payload.name;renderVcStudents()});vcChannel.subscribe(status=>{if(status==='SUBSCRIBED'){vcChannel.send({type:'broadcast',event:'presence',payload:{email:myEmail,name:namesCache[myEmail]||myEmail.split('@')[0]}})}})}
+function setupVcChannel(){if(vcChannel)sb.removeChannel(vcChannel);const chName='vc_'+vcClass.id;vcChannel=sb.channel(chName,{config:{broadcast:{self:true}}});vcChannel.on('broadcast',{event:'mic-command'},async ({payload})=>{if(vcIsTeacher)return;if(payload.target!==myEmail)return;if(!vcRoom)return;if(payload.mute)vcMutedStudents.add(myEmail);else vcMutedStudents.delete(myEmail);try{await vcRoom.localParticipant.setMicrophoneEnabled(!payload.mute);updateVcMicBtn();renderVcStudents();const note=document.getElementById('vc-mic-locked-note');if(note){note.style.display='block';note.style.background=payload.mute?'rgba(239,68,68,.15)':'rgba(91,174,110,.15)';note.style.color=payload.mute?'#ef4444':'#5bae6e';note.textContent=payload.mute?'🔒 معلم میکروفونت رو بست':'🎤 معلم بهت اجازه‌ی صحبت داد';setTimeout(()=>{note.style.display='none'},2500)}}catch(e){setTimeout(async()=>{try{await vcRoom.localParticipant.setMicrophoneEnabled(!payload.mute);updateVcMicBtn();renderVcStudents()}catch(e2){}},1000)}});vcChannel.on('broadcast',{event:'mic-state'},({payload})=>{if(payload.muted)vcMutedStudents.add(payload.email);else vcMutedStudents.delete(payload.email);renderVcStudents()});vcChannel.on('broadcast',{event:'write-command'},({payload})=>{if(payload.target!==myEmail)return;if(payload.canWrite){vcWriters.add(myEmail);const note=document.getElementById('vc-write-note');if(note){note.style.display='block';note.textContent='✏️ معلم به تو اجازه‌ی نوشتن روی تخته داد';setTimeout(()=>{note.style.display='none'},4000)}}else{vcWriters.delete(myEmail);const note=document.getElementById('vc-write-note');if(note){note.style.display='block';note.textContent='🚫 معلم اجازه‌ی نوشتن را گرفت';setTimeout(()=>{note.style.display='none'},4000)}}updateVcWriteUI();renderVcStudents()});vcChannel.on('broadcast',{event:'write-all'},({payload})=>{if(payload.canWrite){vcWriters.add(myEmail);vcAllCanWrite=true}else{vcWriters.delete(myEmail);vcAllCanWrite=false}updateVcWriteUI()});vcChannel.on('broadcast',{event:'chat'},({payload})=>{addVcMessage(payload)});vcChannel.on('broadcast',{event:'draw'},({payload})=>{drawLineLocal(payload);vcStrokes.push(payload)});vcChannel.on('broadcast',{event:'clear-board'},()=>{clearCanvasLocal()});vcChannel.on('broadcast',{event:'board-image'},({payload})=>{addBoardImage(payload,true)});vcChannel.on('broadcast',{event:'board-image-move'},({payload})=>{const el=document.getElementById('vcimg_'+payload.id);if(el){el.style.left=payload.x+'px';el.style.top=payload.y+'px';const imgData=vcBoardImages.find(i=>i.id===payload.id);if(imgData){imgData.x=payload.x;imgData.y=payload.y}}});vcChannel.on('broadcast',{event:'board-image-resize'},({payload})=>{const el=document.getElementById('vcimg_'+payload.id);if(el){el.style.width=payload.w+'px';el.style.height=payload.h+'px';const imgData=vcBoardImages.find(i=>i.id===payload.id);if(imgData){imgData.w=payload.w;imgData.h=payload.h}}});vcChannel.on('broadcast',{event:'board-image-delete'},({payload})=>{const el=document.getElementById('vcimg_'+payload.id);if(el)el.remove();const idx=vcBoardImages.findIndex(i=>i.id===payload.id);if(idx>-1)vcBoardImages.splice(idx,1)});vcChannel.on('broadcast',{event:'board-image-clear'},()=>{const layer=document.getElementById('vc-image-layer');if(layer)layer.innerHTML='';vcBoardImages.length=0});vcChannel.on('broadcast',{event:'presence'},({payload})=>{if(!namesCache[payload.email])namesCache[payload.email]=payload.name;renderVcStudents()});
+vcChannel.on('broadcast',{event:'projector-request'},()=>{if(vcIsTeacher&&vcProjectorState)broadcastVcProjectorState('sync')});
+
+vcChannel.subscribe(status=>{if(status==='SUBSCRIBED'){vcChannel.send({type:'broadcast',event:'presence',payload:{email:myEmail,name:namesCache[myEmail]||myEmail.split('@')[0]}});if(!vcIsTeacher)vcChannel.send({type:'broadcast',event:'projector-request',payload:{email:myEmail}});else if(vcProjectorState)broadcastVcProjectorState('sync')}})}
+
+// ============================================================
+// NEXOM EDUCATION: synced projector + teacher screen sharing
+// ============================================================
+function updateVcMediaControls(){
+  const screenBtn=document.getElementById('vc-screen-toggle');
+  const toolbar=document.getElementById('vc-projector-toolbar');
+  const video=document.getElementById('vc-projector-video');
+  if(screenBtn){screenBtn.style.display=vcIsTeacher?'inline-flex':'none';const sharing=!!vcRoom?.localParticipant?.isScreenShareEnabled;screenBtn.textContent=sharing?'■ توقف اشتراک صفحه':'🖥️ شروع اشتراک صفحه';}
+  if(toolbar)toolbar.style.display=vcIsTeacher?'flex':'none';
+  if(video)video.controls=!!vcIsTeacher;
+  const foot=document.getElementById('vc-projector-footnote');
+  if(foot)foot.textContent=vcIsTeacher?'ویدئو را انتخاب کن؛ پخش، توقف و جابه‌جایی زمان برای همه اعضای کلاس همگام می‌شود.':'پخش و زمان ویدئو توسط مدرس کنترل می‌شود؛ برای فعال‌کردن صدا یا شروع پخش روی دکمه نمایش‌داده‌شده بزن.';
+}
+function clearVcScreenStage(){
+  const stage=document.getElementById('vc-screen-stage');
+  if(!stage)return;
+  stage.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}v.remove()});
+  const placeholder=document.getElementById('vc-screen-placeholder');if(placeholder)placeholder.style.display='flex';
+}
+function attachVcScreenTrack(track,isLocal){
+  const stage=document.getElementById('vc-screen-stage');if(!stage||!track)return;
+  const placeholder=document.getElementById('vc-screen-placeholder');if(placeholder)placeholder.style.display='none';
+  stage.querySelectorAll('video').forEach(v=>{try{v.pause()}catch(e){}v.remove()});
+  const el=track.attach();el.autoplay=true;el.playsInline=true;el.controls=false;el.muted=!!isLocal;el.style.cssText='display:block;width:100%;height:100%;max-height:100%;object-fit:contain;background:#050914';
+  stage.appendChild(el);el.play().catch(()=>{});
+  const status=document.getElementById('vc-screen-status');if(status)status.textContent=isLocal?'صفحه شما در حال اشتراک‌گذاری است':'مدرس در حال اشتراک‌گذاری صفحه است';
+  if(!isLocal)switchVcTab('screen');
+  updateVcMediaControls();
+}
+window.toggleVcScreenShare=async()=>{
+  if(!vcRoom){alert('ابتدا از بخش «کلاس مجازی» وارد جلسه شو؛ سپس اشتراک صفحه را شروع کن.');return}
+  if(!vcIsTeacher){alert('نقش مدرس برای این حساب از اطلاعات مالک کلاس تأیید نشد. صفحه را تازه‌سازی کن؛ اگر پیام باقی ماند، شماره حساب و مالک کلاس باید یکسان‌سازی شوند.');return}
+  try{
+    const enabled=vcRoom.localParticipant.isScreenShareEnabled;
+    if(!enabled){
+      const publication=await vcRoom.localParticipant.setScreenShareEnabled(true,{audio:true});
+      if(publication?.track)attachVcScreenTrack(publication.track,true);
+      switchVcTab('screen');
+    }else{
+      await vcRoom.localParticipant.setScreenShareEnabled(false);
+      clearVcScreenStage();
+      const status=document.getElementById('vc-screen-status');if(status)status.textContent='اشتراک صفحه متوقف شد';
+    }
+    updateVcMediaControls();
+  }catch(e){
+    alert('شروع اشتراک صفحه ناموفق بود: '+(e?.message||e));
+  }
+};
+async function loadVcProjectorLibrary(){
+  if(!vcClass)return;
+  const select=document.getElementById('vc-projector-select');if(!select)return;
+  if(!vcIsTeacher){updateVcMediaControls();return}
+  const previous=select.value;
+  select.innerHTML='<option value="">در حال بارگذاری ویدئوها...</option>';
+  const {data,error}=await sb.from('edu_videos').select('id,title,description,video_url,mime_type,storage_path').eq('class_id',vcClass.id).order('created_at',{ascending:false});
+  if(error){select.innerHTML='<option value="">خطا در دریافت ویدئوها</option>';console.warn('Projector video list:',error.message);return}
+  vcProjectorLibrary=(data||[]).filter(v=>v.video_url&&/^https?:\/\//i.test(v.video_url));
+  select.innerHTML='';
+  if(!vcProjectorLibrary.length){const op=document.createElement('option');op.value='';op.textContent='هنوز ویدئویی ثبت نشده؛ ابتدا ویدئو اضافه کن';select.appendChild(op);return}
+  const first=document.createElement('option');first.value='';first.textContent='انتخاب ویدئو برای پخش...';select.appendChild(first);
+  vcProjectorLibrary.forEach(v=>{const op=document.createElement('option');op.value=String(v.id);op.textContent=v.title||'ویدئوی کلاس';select.appendChild(op)});
+  if(previous&&vcProjectorLibrary.some(v=>String(v.id)===previous))select.value=previous;
+  updateVcMediaControls();
+}
+async function broadcastVcProjectorState(action='sync'){
+  if(!vcIsTeacher||!vcRoom?.localParticipant||!vcClass)return;
+  const video=document.getElementById('vc-projector-video');
+  const state={action,ownerEmail:vcClass.owner_email,videoId:vcProjectorState?.videoId||null,url:video?.currentSrc||video?.src||vcProjectorState?.url||'',title:vcProjectorState?.title||'',currentTime:video?.currentTime||0,playing:!!(video&&!video.paused&&!video.ended),sentAt:Date.now()};
+  if(action==='stop')state.playing=false;
+  vcProjectorState=state;
+  const bytes=new TextEncoder().encode(JSON.stringify({type:'projector-state',state}));
+  try{await vcRoom.localParticipant.publishData(bytes,{reliable:true,topic:'edu-projector'})}catch(e){console.warn('Projector sync failed',e)}
+  vcProjectorLastSentAt=Date.now();
+}
+function applyVcProjectorState(state){
+  if(!state||!vcClass||state.ownerEmail!==vcClass.owner_email)return;
+  const video=document.getElementById('vc-projector-video');
+  const placeholder=document.getElementById('vc-projector-placeholder');
+  const caption=document.getElementById('vc-projector-caption');
+  const unlock=document.getElementById('vc-projector-unlock');
+  if(!video)return;
+  if(state.action==='stop'){
+    vcProjectorApplyingRemote=true;try{video.pause()}catch(e){}vcProjectorApplyingRemote=false;
+    video.style.display='none';if(placeholder)placeholder.style.display='flex';if(unlock)unlock.style.display='none';if(caption)caption.style.display='none';
+    return;
+  }
+  const safeUrl=(()=>{try{const u=new URL(state.url,location.href);return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}})();
+  if(!safeUrl)return;
+  if(video.src!==safeUrl){video.src=safeUrl;video.load()}
+  video.controls=false;video.style.display='block';if(placeholder)placeholder.style.display='none';
+  if(caption){caption.textContent=state.title||'ویدئوی کلاس';caption.style.display='block'}
+  vcProjectorApplyingRemote=true;
+  const syncTime=()=>{
+    const desired=Math.max(0,Number(state.currentTime)||0);
+    if(Number.isFinite(video.duration)&&Math.abs(video.currentTime-desired)>1.8){try{video.currentTime=desired}catch(e){}}
+    if(state.playing){video.play().then(()=>{if(unlock)unlock.style.display='none'}).catch(()=>{if(unlock)unlock.style.display='block'})}
+    else{video.pause();if(unlock)unlock.style.display='none'}
+    vcProjectorApplyingRemote=false;
+  };
+  if(video.readyState>=1)syncTime();else video.addEventListener('loadedmetadata',syncTime,{once:true});
+}
+window.unlockVcProjectorPlayback=()=>{
+  const video=document.getElementById('vc-projector-video');if(!video)return;
+  video.muted=false;video.play().then(()=>{const b=document.getElementById('vc-projector-unlock');if(b)b.style.display='none'}).catch(()=>{});
+};
+window.startSelectedProjector=()=>{
+  if(!vcIsTeacher||!vcRoom||!vcChannel){alert('برای پخش همگانی، ابتدا وارد کلاس مجازی شو.');return}
+  const select=document.getElementById('vc-projector-select');const videoData=vcProjectorLibrary.find(v=>String(v.id)===String(select?.value));
+  if(!videoData){alert('ابتدا یک ویدئوی معتبر انتخاب کن.');return}
+  const video=document.getElementById('vc-projector-video');const placeholder=document.getElementById('vc-projector-placeholder');const unlock=document.getElementById('vc-projector-unlock');const caption=document.getElementById('vc-projector-caption');
+  const safeUrl=(()=>{try{const u=new URL(videoData.video_url,location.href);return ['http:','https:'].includes(u.protocol)?u.href:''}catch(e){return ''}})();
+  if(!safeUrl){alert('آدرس ویدئو معتبر نیست.');return}
+  if(vcProjectorSyncTimer){clearInterval(vcProjectorSyncTimer);vcProjectorSyncTimer=null}
+  vcProjectorState={videoId:videoData.id,url:safeUrl,title:videoData.title||'ویدئوی کلاس'};
+  video.src=safeUrl;video.controls=true;video.muted=false;video.style.display='block';if(placeholder)placeholder.style.display='none';if(caption){caption.textContent=videoData.title||'ویدئوی کلاس';caption.style.display='block'}
+  video.currentTime=0;video.load();
+  video.onplay=()=>{if(!vcProjectorApplyingRemote)broadcastVcProjectorState('play')};
+  video.onpause=()=>{if(!vcProjectorApplyingRemote&&!video.ended)broadcastVcProjectorState('pause')};
+  video.onseeked=()=>{if(!vcProjectorApplyingRemote)broadcastVcProjectorState('seek')};
+  video.onended=()=>{if(!vcProjectorApplyingRemote)broadcastVcProjectorState('pause')};
+  video.play().then(()=>{if(unlock)unlock.style.display='none';broadcastVcProjectorState('play')}).catch(()=>{if(unlock)unlock.style.display='block';broadcastVcProjectorState('pause')});
+  if(vcProjectorSyncTimer)clearInterval(vcProjectorSyncTimer);
+  vcProjectorSyncTimer=setInterval(()=>{if(vcIsTeacher&&video&&!video.paused)broadcastVcProjectorState('sync')},3000);
+  switchVcTab('projector');
+};
+window.stopClassProjector=()=>{
+  if(!vcIsTeacher)return;
+  const video=document.getElementById('vc-projector-video');if(video){try{video.pause()}catch(e){}}
+  if(vcProjectorSyncTimer){clearInterval(vcProjectorSyncTimer);vcProjectorSyncTimer=null}
+  broadcastVcProjectorState('stop');
+  if(video)video.style.display='none';const placeholder=document.getElementById('vc-projector-placeholder');if(placeholder)placeholder.style.display='flex';const unlock=document.getElementById('vc-projector-unlock');if(unlock)unlock.style.display='none';const caption=document.getElementById('vc-projector-caption');if(caption)caption.style.display='none';
+};
+
 function initWhiteboard(){vcCanvas=document.getElementById('whiteboard');if(!vcCanvas)return;resizeCanvas();vcCtx=vcCanvas.getContext('2d');vcCtx.lineCap='round';vcCtx.lineJoin='round';vcCanvas.addEventListener('pointerdown',vcStartDraw);vcCanvas.addEventListener('pointermove',vcDrawMove);vcCanvas.addEventListener('pointerup',vcEndDraw);vcCanvas.addEventListener('pointerleave',vcEndDraw);vcCanvas.addEventListener('pointercancel',vcEndDraw);window.addEventListener('resize',resizeCanvas);vcStrokes.forEach(drawLineLocal)}
 function resizeCanvas(){if(!vcCanvas)return;const wrap=document.getElementById('vc-board-wrap');if(!wrap)return;const rect=wrap.getBoundingClientRect();let img=null;try{if(vcCanvas.width>0&&vcCanvas.height>0){img=vcCtx.getImageData(0,0,vcCanvas.width,vcCanvas.height)}}catch(e){}vcCanvas.width=rect.width;vcCanvas.height=rect.height;vcCtx=vcCanvas.getContext('2d');vcCtx.lineCap='round';vcCtx.lineJoin='round';if(img){try{vcCtx.putImageData(img,0,0)}catch(e){}}else{vcStrokes.forEach(drawLineLocal)}}
 function vcStartDraw(e){if(!canIWrite())return;e.preventDefault();vcDrawing=true;const rect=vcCanvas.getBoundingClientRect();vcLastX=e.clientX-rect.left;vcLastY=e.clientY-rect.top}
@@ -3671,10 +3954,29 @@ let loginStage = 'phone'; // phone -> password | otp
 let pendingLogin = null;
 let otpAttempts = 0;
 const ACTIVE_SESSION_MS = 60 * 1000; // نشست فقط تا یک دقیقه پس از آخرین heartbeat فعال است
-const CODE_VALID_MS = 60 * 1000; // کد ورود یک دقیقه اعتبار دارد
+const CODE_VALID_MS = 60 * 1000; // کد درخواست نشست دستگاهی
+
+// ============================================================
+// SMS.ir مستقیم از مرورگر - بدون قالب پیامک
+// برای آزمایش، API Key و شماره خط اختصاصی را اینجا قرار بده.
+// هشدار: هر مقداری که در HTML قرار بگیرد برای بازدیدکنندگان قابل مشاهده است.
+// اگر SMS.ir مبدأ سایت را در CORS مجاز نکند، مرورگر ارسال مستقیم را مسدود می‌کند.
+// ============================================================
+const SMSIR_CONFIG = Object.freeze({
+  apiKey: 'TXAD4EvdZeku4MwOGOYfwEgXj0WgNd70fM8nRZiSqMo3Zark',
+  lineNumber: '30004747477312', // شماره خط اختصاصی SMS.ir را جایگزین کن
+  endpoint: 'https://api.sms.ir/v1/send/bulk',
+  otpLifetimeMs: 2 * 60 * 1000,
+  resendCooldownMs: 60 * 1000,
+  maxAttempts: 5
+});
+let smsOtpState = null;
+let smsVerifiedPhone = null;
 
 const phoneInput = document.getElementById('phone-input');
 const passwordInput = document.getElementById('password-input');
+passwordInput?.removeAttribute('required');
+if(passwordInput)passwordInput.value='';
 const usernameInput = document.getElementById('username-input');
 const otpInput = document.getElementById('otp-input');
 const passwordWrap = document.getElementById('password-wrap');
@@ -3688,6 +3990,9 @@ const submitBtn = document.getElementById('submit-btn');
 const backBtn = document.getElementById('auth-back-btn');
 const messageArea = document.getElementById('message-area');
 
+if(passwordWrap)passwordWrap.style.display='none';
+if(passwordMethodBtn)passwordMethodBtn.style.display='none';
+if(choiceWrap)choiceWrap.style.display='none';
 const savedUser = localStorage.getItem('my_phone');
 if (savedUser) {
   document.getElementById('auth-screen').classList.add('hidden');
@@ -3716,8 +4021,11 @@ function validPhone() {
 function resetLoginStage() {
   loginStage = 'phone';
   pendingLogin = null;
+  smsOtpState = null;
+  smsVerifiedPhone = null;
   otpAttempts = 0;
   passwordWrap.style.display = 'none';
+  passwordInput.value = '';
   otpWrap.style.display = 'none';
   noteArea.style.display = 'none';
   choiceWrap.style.display = 'none';
@@ -3726,21 +4034,22 @@ function resetLoginStage() {
   passwordInput.value = '';
   otpInput.value = '';
   phoneInput.disabled = false;
-  submitBtn.textContent = 'ادامه';
+  submitBtn.textContent = 'ارسال کد ورود';
   setMessage('');
 }
 function showPasswordStage(message) {
-  loginStage = 'password';
+  // Compatibility shim: the password screen is intentionally removed.
+  loginStage = 'phone';
   choiceWrap.style.display = 'none';
-  passwordWrap.style.display = 'block';
+  passwordWrap.style.display = 'none';
   otpWrap.style.display = 'none';
   noteArea.style.display = 'block';
-  noteArea.textContent = message || 'می‌توانید با رمز عبور حساب خود وارد شوید؛ حتی اگر روی دستگاه دیگری نشست فعال داشته باشید.';
-  backBtn.style.display = 'block';
+  noteArea.textContent = message || 'برای ورود، کد پیامکی دریافت کن.';
+  backBtn.style.display = 'none';
   submitBtn.style.display = 'block';
-  submitBtn.textContent = 'ورود با رمز عبور';
-  phoneInput.disabled = true;
-  passwordInput.focus();
+  submitBtn.textContent = 'ارسال کد پیامکی';
+  phoneInput.disabled = false;
+  passwordInput.value = '';
   setMessage('');
 }
 function showChoiceStage(phone) {
@@ -3764,7 +4073,7 @@ function showOtpStage(challengeId, phone, expiresAt) {
   passwordWrap.style.display = 'none';
   otpWrap.style.display = 'block';
   noteArea.style.display = 'block';
-  noteArea.textContent = 'کد در یک پیام از طرف ربات نکسوم روی دستگاه قبلی نمایش داده می‌شود. کد تا ۱ دقیقه معتبر است.';
+  noteArea.textContent = 'کد تأیید به شماره موبایل شما پیامک شده است.';
   backBtn.style.display = 'block';
   submitBtn.style.display = 'block';
   submitBtn.textContent = 'تأیید کد و ورود';
@@ -3777,29 +4086,246 @@ function makeRequestId() {
   return 'nx_' + Date.now() + '_' + Math.random().toString(36).slice(2);
 }
 
+function createSmsOtp() {
+  if (!window.crypto?.getRandomValues) throw new Error('مرورگر امن برای تولید کد در دسترس نیست.');
+  const values = new Uint32Array(1);
+  window.crypto.getRandomValues(values);
+  return String(100000 + (values[0] % 900000));
+}
+
+function createInternalSmsCredential() {
+  if (!window.crypto?.getRandomValues) throw new Error('مرورگر امن برای ساخت نشست در دسترس نیست.');
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  return 'sms-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function issueSmsLoginSession(phone, internalCredential) {
+  const {data:sessionResult,error:sessionError}=await supabase.rpc('nx_create_password_session',{
+    p_phone:phone,
+    p_password:internalCredential,
+    p_device_info:authDeviceLabel(),
+    p_user_agent:navigator.userAgent||''
+  });
+  if(sessionError)throw new Error('کد تأیید شد، اما ساخت نشست نکسوم ناموفق بود: '+sessionError.message);
+  if(!sessionResult?.ok||!sessionResult.session_token)throw new Error('کد تأیید شد، اما سرور نشست امن صادر نکرد.');
+  localStorage.setItem('nx_session_token',sessionResult.session_token);
+  if(sessionResult.session_id)localStorage.setItem('nx_session_id',sessionResult.session_id);
+  localStorage.setItem('my_phone',phone);
+  setMessage('✅ ورود موفق؛ در حال باز کردن نکسوم...','success');
+  setTimeout(()=>window.location.reload(),350);
+}
+
+function showSmsOtpStage(phone, purpose, expiresAt) {
+  loginStage = 'sms_otp';
+  pendingLogin = { phone, purpose, createdAt: Date.now(), expiresAt };
+  passwordWrap.style.display = 'none';
+  otpWrap.style.display = 'block';
+  usernameWrap.style.display = 'none';
+  choiceWrap.style.display = 'none';
+  noteArea.style.display = 'block';
+  noteArea.textContent = 'کد پیامکی به شماره شما ارسال شد. کد ۶ رقمی را وارد کنید؛ اعتبار کد ۲ دقیقه است.';
+  backBtn.style.display = currentMode === 'signup' ? 'none' : 'block';
+  submitBtn.style.display = 'block';
+  submitBtn.textContent = 'تأیید کد پیامکی';
+  phoneInput.disabled = true;
+  otpInput.value = '';
+  otpInput.focus();
+  setMessage('پیامک در صورت پذیرش درخواست توسط SMS.ir ارسال شده است.', 'success');
+}
+
+async function sendSmsIrCode(phone, purpose) {
+  const key = String(SMSIR_CONFIG.apiKey || '').trim();
+  const line = String(SMSIR_CONFIG.lineNumber || '').trim();
+  if (!key || key === 'PASTE_SMSIR_API_KEY_HERE') {
+    setMessage('ابتدا API Key سرویس SMS.ir را در SMSIR_CONFIG داخل فایل قرار بده.', 'error');
+    return;
+  }
+  if (!/^\d+$/.test(line) || line === '300000000000') {
+    setMessage('شماره خط اختصاصی SMS.ir را در SMSIR_CONFIG وارد کن.', 'error');
+    return;
+  }
+  const normalizedPhone = String(phone || '').trim();
+  if (!/^09\d{9}$/.test(normalizedPhone)) {
+    setMessage('شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.', 'error');
+    return;
+  }
+
+  const cooldownKey = 'nx_smsir_last_sent_' + normalizedPhone;
+  const lastSentAt = Number(localStorage.getItem(cooldownKey) || 0);
+  const waitMs = SMSIR_CONFIG.resendCooldownMs - (Date.now() - lastSentAt);
+  if (waitMs > 0) {
+    setMessage('برای ارسال دوباره ' + Math.ceil(waitMs / 1000) + ' ثانیه صبر کن.', 'error');
+    return;
+  }
+
+  setBusy(true);
+  setMessage('⏳ در حال ارسال کد با SMS.ir...');
+  try {
+    if(purpose==='login'){
+      const {data:account,error:accountError}=await supabase.from('my_users').select('phone').eq('phone',normalizedPhone).maybeSingle();
+      if(accountError)throw new Error('بررسی حساب ناموفق بود: '+accountError.message);
+      if(!account){setMessage('این شماره هنوز در نکسوم ثبت‌نام نکرده است. ابتدا ثبت‌نام کن.','error');return;}
+    }
+    const code = createSmsOtp();
+    const payload = {
+      lineNumber: Number(line),
+      messageText: 'کد ورود شما به نکسوم: ' + code + '\nاین کد تا ۲ دقیقه معتبر است.',
+      mobiles: [normalizedPhone],
+      sendDateTime: null
+    };
+    const response = await fetch(SMSIR_CONFIG.endpoint, {
+      method: 'POST',
+      mode: 'cors',
+      headers: {
+        'X-API-KEY': key,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+    const responseText = await response.text();
+    let result = {};
+    try { result = responseText ? JSON.parse(responseText) : {}; }
+    catch (_) { result = { message: responseText }; }
+
+    if (!response.ok || (result.status !== undefined && ![1, 200].includes(Number(result.status)))) {
+      const detail = result.message || result.error || ('HTTP ' + response.status);
+      throw new Error('SMS.ir ارسال را نپذیرفت: ' + detail);
+    }
+
+    smsOtpState = {
+      phone: normalizedPhone,
+      code,
+      purpose,
+      expiresAt: Date.now() + SMSIR_CONFIG.otpLifetimeMs,
+      attempts: 0
+    };
+    smsVerifiedPhone = null;
+    localStorage.setItem(cooldownKey, String(Date.now()));
+    showSmsOtpStage(normalizedPhone, purpose, smsOtpState.expiresAt);
+  } catch (error) {
+    console.error('[NEXOM SMS.ir]', error);
+    const message = String(error?.message || error || 'خطای نامشخص');
+    loginStage = 'phone';
+    passwordWrap.style.display = 'none';
+    otpWrap.style.display = 'none';
+    phoneInput.disabled = false;
+    submitBtn.textContent = currentMode === 'signup' ? 'ارسال کد ثبت‌نام' : 'ارسال کد ورود';
+    if (error instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(message)) {
+      setMessage('ارسال مستقیم از مرورگر ناموفق شد. ممکن است SMS.ir درخواست CORS از دامنه نکسوم را نپذیرد یا شبکه دسترسی را مسدود کرده باشد. جزئیات را در Console ببین.', 'error');
+    } else {
+      setMessage('❌ ' + message, 'error');
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+function showSignupAfterSms(phone) {
+  loginStage = 'signup_ready';
+  passwordWrap.style.display = 'none';
+  passwordInput.value = '';
+  usernameWrap.style.display = 'block';
+  otpWrap.style.display = 'none';
+  choiceWrap.style.display = 'none';
+  noteArea.style.display = 'block';
+  noteArea.textContent = 'شماره موبایل تأیید شد. فقط نام کاربری را وارد کن تا ثبت‌نام کامل شود.';
+  backBtn.style.display = 'none';
+  submitBtn.style.display = 'block';
+  submitBtn.textContent = 'تکمیل ثبت‌نام';
+  phoneInput.disabled = true;
+  setMessage('✅ کد پیامکی درست است.', 'success');
+}
+
+async function verifySmsIrCode() {
+  const phone = smsOtpState?.phone;
+  const entered = otpInput.value.trim();
+  if (!smsOtpState || !phone) {
+    setMessage('درخواست کد پیدا نشد؛ شماره را دوباره وارد کن.', 'error');
+    resetLoginStage();
+    return;
+  }
+  if (Date.now() > smsOtpState.expiresAt) {
+    smsOtpState = null;
+    setMessage('⏰ کد پیامکی منقضی شده است. دوباره درخواست بده.', 'error');
+    resetLoginStage();
+    return;
+  }
+  if (!/^\d{6}$/.test(entered)) {
+    setMessage('کد تأیید باید ۶ رقم باشد.', 'error');
+    otpInput.focus();
+    return;
+  }
+  smsOtpState.attempts += 1;
+  if (entered !== smsOtpState.code) {
+    const remaining = SMSIR_CONFIG.maxAttempts - smsOtpState.attempts;
+    if (remaining <= 0) {
+      smsOtpState = null;
+      resetLoginStage();
+      setMessage('تعداد تلاش‌های مجاز تمام شد. دوباره درخواست کد بده.', 'error');
+    } else {
+      setMessage('کد واردشده نادرست است. تلاش باقی‌مانده: ' + remaining, 'error');
+    }
+    return;
+  }
+
+  smsVerifiedPhone = phone;
+  const purpose = smsOtpState.purpose;
+  smsOtpState = null;
+  otpInput.value = '';
+  if (purpose === 'signup') {
+    showSignupAfterSms(phone);
+    return;
+  }
+
+  setBusy(true);
+  setMessage('✅ کد درست است؛ در حال ورود به نکسوم...','success');
+  try {
+    const internalCredential=createInternalSmsCredential();
+    const {data:account,error:accountError}=await supabase.from('my_users').select('phone').eq('phone',phone).maybeSingle();
+    if(accountError)throw new Error('بررسی حساب ناموفق بود: '+accountError.message);
+    if(!account)throw new Error('این شماره در نکسوم ثبت‌نام نکرده است. از بخش ثبت‌نام استفاده کن.');
+    const {error:updateError}=await supabase.from('my_users').update({password:internalCredential}).eq('phone',phone);
+    if(updateError)throw new Error('کد درست است، اما آماده‌سازی ورود ناموفق بود: '+updateError.message);
+    await issueSmsLoginSession(phone,internalCredential);
+  } catch(error) {
+    setMessage('❌ '+(error?.message||'ورود انجام نشد.'),'error');
+  } finally {
+    setBusy(false);
+  }
+}
+
 function selectLoginTab() {
   currentMode = 'login';
   document.getElementById('tab-login').classList.add('active');
   document.getElementById('tab-signup').classList.remove('active');
   usernameWrap.style.display = 'none';
   passwordWrap.style.display = 'none';
+  passwordInput.value = '';
   resetLoginStage();
 }
 document.getElementById('tab-login').addEventListener('click', selectLoginTab);
 
 document.getElementById('tab-signup').addEventListener('click', () => {
   currentMode = 'signup';
+  loginStage = 'phone';
+  pendingLogin = null;
+  smsOtpState = null;
+  smsVerifiedPhone = null;
+  phoneInput.disabled = false;
   document.getElementById('tab-signup').classList.add('active');
   document.getElementById('tab-login').classList.remove('active');
-  usernameWrap.style.display = 'block';
-  passwordWrap.style.display = 'block';
+  usernameWrap.style.display = 'none';
+  passwordWrap.style.display = 'none';
+  passwordInput.value = '';
   otpWrap.style.display = 'none';
   choiceWrap.style.display = 'none';
   noteArea.style.display = 'none';
   backBtn.style.display = 'none';
   submitBtn.style.display = 'block';
   phoneInput.disabled = false;
-  submitBtn.textContent = 'ثبت‌نام';
+  submitBtn.textContent = 'ارسال کد ثبت‌نام';
   setMessage('');
 });
 
@@ -3944,16 +4470,15 @@ async function loginWithCode(phone) {
 }
 
 async function signup(phone) {
-  const password = passwordInput.value;
-  if (!password) { setMessage('⚠️ رمز عبور را وارد کنید', 'error'); return; }
-  if (password.length < 6) { setMessage('⚠️ رمز باید حداقل ۶ کاراکتر باشد', 'error'); return; }
+  if(smsVerifiedPhone!==phone){setMessage('ابتدا شماره موبایل را با کد پیامکی تأیید کن.','error');return;}
   const username = usernameInput.value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
   if (!username || username.length < 3) {
     setMessage('⚠️ آیدی باید حداقل ۳ حرف باشد (فقط حروف انگلیسی، اعداد و _)', 'error');
+    usernameInput.focus();
     return;
   }
   setBusy(true);
-  setMessage('⏳ در حال ثبت‌نام...');
+  setMessage('⏳ در حال تکمیل ثبت‌نام...');
   try {
     const { data: existing, error: usernameError } = await supabase.from('my_users')
       .select('id').eq('username', username).maybeSingle();
@@ -3963,26 +4488,14 @@ async function signup(phone) {
     const { data: existingPhone, error: phoneError } = await supabase.from('my_users')
       .select('id').eq('phone', phone).maybeSingle();
     if (phoneError) throw phoneError;
-    if (existingPhone) { setMessage('❌ این شماره قبلاً ثبت‌نام کرده است', 'error'); return; }
+    if (existingPhone) { setMessage('❌ این شماره قبلاً ثبت‌نام کرده است. از بخش ورود استفاده کن.', 'error'); return; }
 
+    const internalCredential=createInternalSmsCredential();
     const { error: insertError } = await supabase.from('my_users')
-      .insert({ phone, password, username });
+      .insert({ phone, password:internalCredential, username });
     if (insertError) throw insertError;
 
-    const{data:sessionResult,error:sessionError}=await supabase.rpc('nx_create_password_session',{
-      p_phone:phone,
-      p_password:password,
-      p_device_info:authDeviceLabel(),
-      p_user_agent:navigator.userAgent||''
-    });
-    if(sessionError)throw new Error('حساب ساخته شد اما نشست اولیه ایجاد نشد: '+sessionError.message);
-    if(!sessionResult?.ok||!sessionResult.session_token)throw new Error('حساب ساخته شد اما نشست امن صادر نشد. دوباره با رمز وارد شوید.');
-
-    setMessage('✅ ثبت‌نام موفق! در حال ورود...', 'success');
-    localStorage.setItem('nx_session_token',sessionResult.session_token);
-    if(sessionResult.session_id)localStorage.setItem('nx_session_id',sessionResult.session_id);
-    localStorage.setItem('my_phone', phone);
-    setTimeout(() => window.location.reload(), 500);
+    await issueSmsLoginSession(phone,internalCredential);
   } catch (err) {
     setMessage('❌ خطا: ' + (err?.message || 'خطای نامشخص'), 'error');
   } finally {
@@ -3991,13 +4504,22 @@ async function signup(phone) {
 }
 
 submitBtn.addEventListener('click', async () => {
-  const phone = currentMode==='login'&&pendingLogin?.phone ? pendingLogin.phone : validPhone();
+  const phone = (loginStage === 'sms_otp' ? smsOtpState?.phone : null)
+    || (smsVerifiedPhone || (currentMode==='login'&&pendingLogin?.phone) || validPhone());
   if (!phone) return;
-  if (currentMode === 'signup') return signup(phone);
-  if (loginStage === 'phone') return beginLogin(phone);
+
+  if (loginStage === 'sms_otp') return verifySmsIrCode();
+
+  if (currentMode === 'signup') {
+    if (smsVerifiedPhone !== phone) return sendSmsIrCode(phone, 'signup');
+    return signup(phone);
+  }
+
+  if (loginStage === 'phone') return sendSmsIrCode(phone, 'login');
   if (loginStage === 'choice') return;
   if (loginStage === 'password') return loginWithPassword(phone);
   if (loginStage === 'otp') return loginWithCode(phone);
+  if (loginStage === 'signup_ready') return signup(phone);
 });
 
 [phoneInput, passwordInput, usernameInput, otpInput].forEach(input => {
