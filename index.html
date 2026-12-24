@@ -36,6 +36,7 @@
 <!-- فونت و اسکریپت‌ها -->
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;height:100dvh;font-family:'Vazirmatn',Tahoma,sans-serif;background:#d4e8d4;overflow:hidden;color:#1a2b1a;position:fixed;width:100%}
@@ -1228,6 +1229,50 @@ hr{border-color:rgba(149,176,232,.14)!important}
 @media(max-width:600px){.vc-projector-toolbar{gap:6px}.vc-projector-select-wrap{flex-basis:100%}.vc-media-action{flex:1 1 auto;padding:9px 8px;font-size:10px}.vc-tabs{justify-content:flex-start}.vc-tab{flex:0 0 auto}.vc-media-stage{min-height:210px}}
 </style>
 
+<style id="nx-cinema-styles">
+.nx-cinema-home-card{width:calc(100% - 28px);margin:14px auto 18px;padding:15px 17px;border:1px solid rgba(99,245,212,.23);border-radius:22px;background:linear-gradient(112deg,#123d49,#20274c 55%,#3b2460);display:flex;align-items:center;gap:14px;color:#f4f7ff;text-align:right;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.18);font-family:inherit}
+.nx-cinema-home-icon{width:52px;height:52px;flex:0 0 52px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(135deg,#62f3d0,#42b8ef);font-size:27px;color:#071827}
+.nx-cinema-home-copy{min-width:0;flex:1}.nx-cinema-home-copy strong{display:block;font-size:15px;font-weight:900}.nx-cinema-home-copy small{display:block;margin-top:4px;color:#b9c9e8;font-size:11px}.nx-cinema-home-arrow{font-size:20px;color:#6df2d5}
+#page-cinema{color:#edf4ff!important}
+#page-cinema .nx-cinema-wrap{padding:10px 13px 125px;min-height:100%;overflow:auto}
+#page-cinema .nx-cinema-hero{padding:20px 18px;border-radius:24px;background:radial-gradient(circle at 85% 12%,rgba(99,245,212,.22),transparent 30%),linear-gradient(125deg,#102d3c,#1b2850 58%,#382454);border:1px solid rgba(99,245,212,.19);box-shadow:0 16px 38px rgba(0,0,0,.22)}
+#page-cinema .nx-cinema-kicker{font-size:10px;letter-spacing:1.8px;color:#7bf2d8;font-weight:900}
+#page-cinema .nx-cinema-hero h2{font-size:24px;margin:6px 0 5px;color:#fff;font-weight:900}
+#page-cinema .nx-cinema-hero p{font-size:11px;line-height:1.9;color:#cad6ed}
+#page-cinema .nx-cinema-hero-badge{display:inline-flex;margin-top:12px;padding:6px 10px;border-radius:99px;background:rgba(99,245,212,.10);border:1px solid rgba(99,245,212,.2);color:#89f7dd;font-size:10px;font-weight:800}
+#page-cinema .nx-cinema-account{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:13px 0;padding:13px 14px;border:1px solid rgba(154,177,225,.15);border-radius:18px;background:linear-gradient(145deg,rgba(19,28,51,.96),rgba(12,18,35,.96))}
+#page-cinema .nx-cinema-account-main{min-width:0}#page-cinema .nx-cinema-account-main strong{display:block;font-size:12px;color:#f4f7ff}
+#page-cinema .nx-cinema-account-main span{display:block;margin-top:4px;font-size:11px;color:#aab8d2;direction:ltr;text-align:right;overflow-wrap:anywhere}
+#page-cinema .nx-cinema-account-state{font-size:10px;font-weight:800;color:#ffd98a;margin-top:5px}
+#page-cinema .nx-cinema-small-btn{border:1px solid rgba(99,245,212,.23);background:rgba(99,245,212,.09);color:#8bf4dd;padding:9px 11px;border-radius:12px;font-family:inherit;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+#page-cinema .nx-cinema-toolbar{display:flex;align-items:center;gap:9px;margin:16px 0 12px}
+#page-cinema .nx-cinema-search{flex:1;min-width:0;border:1px solid rgba(150,174,225,.18);background:#111b31;color:#f4f7ff;border-radius:14px;padding:12px 13px;font-family:inherit;font-size:12px;outline:none}
+#page-cinema .nx-cinema-search:focus{border-color:#62e8d0}
+#page-cinema .nx-cinema-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:17px 2px 12px}
+#page-cinema .nx-cinema-section-title h3{font-size:14px;color:#f2f6ff}#page-cinema .nx-cinema-section-title span{font-size:10px;color:#899bbd}
+#page-cinema .nx-cinema-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#page-cinema .nx-cinema-card{min-width:0;overflow:hidden;border:1px solid rgba(147,171,221,.15);border-radius:18px;background:linear-gradient(150deg,#19243d,#10192d);box-shadow:0 10px 25px rgba(0,0,0,.16)}
+#page-cinema .nx-cinema-poster{width:100%;aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#183a4a,#332451);color:#72efd7;font-size:44px}
+#page-cinema .nx-cinema-poster img{width:100%;height:100%;object-fit:cover;display:block}
+#page-cinema .nx-cinema-card-body{padding:11px}#page-cinema .nx-cinema-card h4{font-size:12px;line-height:1.8;color:#fff;min-height:42px}
+#page-cinema .nx-cinema-card p{font-size:10px;line-height:1.8;color:#aab8d2;margin:5px 0 9px;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#page-cinema .nx-cinema-meta{font-size:9px;color:#7fead4;margin-bottom:9px}
+#page-cinema .nx-cinema-action{width:100%;border:0;border-radius:11px;padding:10px 8px;background:linear-gradient(100deg,#59e6ca,#58bdf2);color:#071927;font-family:inherit;font-size:10px;font-weight:900;cursor:pointer}
+#page-cinema .nx-cinema-empty{padding:28px 15px;text-align:center;border:1px dashed rgba(145,171,224,.22);border-radius:18px;color:#aab8d2;font-size:12px;line-height:2;grid-column:1/-1}
+#page-cinema .nx-cinema-order-list{display:grid;gap:8px;margin-bottom:14px}
+#page-cinema .nx-cinema-order{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:13px;background:rgba(20,31,54,.9);border:1px solid rgba(145,171,224,.14);font-size:10px}
+#page-cinema .nx-cinema-order strong{color:#edf4ff}#page-cinema .nx-cinema-order em{font-style:normal;color:#82ecd6}
+.nx-cinema-modal{position:fixed;inset:0;z-index:25000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,7,18,.78);backdrop-filter:blur(8px)}
+.nx-cinema-modal.show{display:flex}.nx-cinema-modal-card{width:min(100%,410px);padding:19px;border-radius:22px;border:1px solid rgba(99,245,212,.2);background:linear-gradient(145deg,#17233e,#0c1428);color:#f3f7ff;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+.nx-cinema-modal-card h3{font-size:16px;margin-bottom:7px}.nx-cinema-modal-card p{font-size:11px;color:#aebbd2;line-height:1.9;margin-bottom:13px}
+.nx-cinema-modal-card label{display:block;font-size:11px;color:#cbd6eb;margin-bottom:6px}
+.nx-cinema-modal-card input{width:100%;padding:12px;border:1px solid rgba(150,174,225,.2);border-radius:12px;background:#0a1326;color:#fff;font-family:inherit;font-size:13px;direction:ltr;text-align:left;outline:none}
+.nx-cinema-modal-actions{display:flex;gap:8px;margin-top:14px}.nx-cinema-modal-actions button{flex:1;padding:11px;border-radius:12px;border:0;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.nx-cinema-modal-actions .primary{background:linear-gradient(100deg,#59e6ca,#58bdf2);color:#071927}.nx-cinema-modal-actions .secondary{background:rgba(145,171,224,.12);color:#d5def0}
+#nx-cinema-live-status{font-size:10px;line-height:1.8;color:#b8c5dd;margin:7px 2px;min-height:18px}
+@media(min-width:650px){#page-cinema .nx-cinema-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){#page-cinema .nx-cinema-grid{gap:8px}#page-cinema .nx-cinema-card-body{padding:9px}}
+</style>
 </head>
 <body>
 
@@ -1310,6 +1355,13 @@ hr{border-color:rgba(149,176,232,.14)!important}
 <button class="quick-btn" onclick="showPage('payments')"><div class="quick-icon pay">💰</div><div class="quick-label" data-i18n="financeShort">مالی</div></button>
 <button class="quick-btn" onclick="showPage('education')"><div class="quick-icon edu">📚</div><div class="quick-label" data-i18n="education">آموزش</div></button>
 </div>
+
+<button type="button" class="nx-cinema-home-card" onclick="showPage('cinema')" aria-label="ورود به سینما نکسوم">
+  <span class="nx-cinema-home-icon">🎞️</span>
+  <span class="nx-cinema-home-copy"><strong>سینما نکسوم</strong><small>فیلم‌های جدید، نمایش جزئیات و ثبت پیش‌خرید</small></span>
+  <span class="nx-cinema-home-arrow">←</span>
+</button>
+
 <div class="features-grid">
 <div class="feature-card"><div class="feature-icon sec">🔒</div><div class="feature-text"><h4 data-i18n="secTitle">امنیت بالا</h4><p data-i18n="secSub">با رمزنگاری پیشرفته</p></div></div>
 <div class="feature-card"><div class="feature-icon spd">⚡</div><div class="feature-text"><h4 data-i18n="spdTitle">سرعت بالا</h4><p data-i18n="spdSub">ارسال و دریافت سریع</p></div></div>
@@ -1411,6 +1463,41 @@ hr{border-color:rgba(149,176,232,.14)!important}
     <div id="lib-list"></div>
   </section>
 </div></div>
+</div>
+
+
+<div class="page" id="page-cinema">
+  <div class="top-bar">
+    <button class="icon-btn" onclick="showPage('home')" aria-label="بازگشت به خانه"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <div class="app-title"><h1>🎬 سینما نکسوم</h1><p>فیلم‌ها و پیش‌خرید</p></div>
+    <button class="icon-btn" type="button" onclick="nxCinemaInit()" title="تازه‌سازی" aria-label="تازه‌سازی">↻</button>
+  </div>
+  <div class="nx-cinema-wrap">
+    <section class="nx-cinema-hero">
+      <div class="nx-cinema-kicker">NEXOM CINEMA</div><h2>سینما نکسوم</h2>
+      <p>فیلم‌های معرفی‌شده را ببین، شمارهٔ حساب نکسومت را برای بررسی مدیر ثبت کن و پس از تأیید شماره، درخواست پیش‌خریدت را ثبت کن.</p>
+      <span class="nx-cinema-hero-badge">✦ ثبت درخواست و پیگیری وضعیت</span>
+    </section>
+    <section class="nx-cinema-account">
+      <div class="nx-cinema-account-main"><strong>حساب نکسوم</strong><span id="nx-cinema-account-phone">در حال خواندن حساب…</span><div class="nx-cinema-account-state" id="nx-cinema-verify-state">وضعیت شماره هنوز بررسی نشده است.</div></div>
+      <button class="nx-cinema-small-btn" type="button" onclick="nxCinemaRefreshStatus()">بررسی وضعیت</button>
+    </section>
+    <div id="nx-cinema-live-status" role="status" aria-live="polite"></div>
+    <div class="nx-cinema-toolbar"><input id="nx-cinema-search" class="nx-cinema-search" type="search" placeholder="جست‌وجوی نام فیلم…" autocomplete="off"><button class="nx-cinema-small-btn" type="button" onclick="nxCinemaLoadMovies()">تازه‌سازی فیلم‌ها</button></div>
+    <div class="nx-cinema-section-title"><h3>🎥 فیلم‌های سینما</h3><span id="nx-cinema-count">—</span></div>
+    <div id="nx-cinema-grid" class="nx-cinema-grid"><div class="nx-cinema-empty">در حال دریافت فهرست فیلم‌ها…</div></div>
+    <div class="nx-cinema-section-title"><h3>📋 درخواست‌های من</h3><span>فقط درخواست‌های این حساب</span></div>
+    <div id="nx-cinema-orders" class="nx-cinema-order-list"><div class="nx-cinema-empty">هنوز درخواستی ثبت نشده است.</div></div>
+  </div>
+</div>
+<div class="nx-cinema-modal" id="nx-cinema-modal" role="dialog" aria-modal="true" aria-labelledby="nx-cinema-modal-title">
+  <div class="nx-cinema-modal-card">
+    <h3 id="nx-cinema-modal-title">تأیید شماره برای سینما</h3>
+    <p>شماره‌ای را وارد کن که به حساب نکسومت تعلق دارد. درخواست برای بررسی مدیر ارسال می‌شود؛ بعد از تأیید مدیر، دکمهٔ پیش‌خرید فعال خواهد شد.</p>
+    <label for="nx-cinema-phone-input">شماره تلفن</label>
+    <input id="nx-cinema-phone-input" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="09xxxxxxxxx">
+    <div class="nx-cinema-modal-actions"><button type="button" class="secondary" onclick="nxCinemaCloseModal()">انصراف</button><button type="button" class="primary" id="nx-cinema-submit-verification">ارسال برای بررسی</button></div>
+  </div>
 </div>
 
 <div class="page" id="page-bots">
@@ -2537,7 +2624,7 @@ async function updateTwoFAStatus(){const p=await loadMyProfile();const el=docume
 window.changePassword=()=>{document.getElementById('new-password').value='';document.getElementById('confirm-password').value='';document.getElementById('password-modal').classList.add('show')};
 document.getElementById('password-save').onclick=async()=>{const np=document.getElementById('new-password').value;const cp=document.getElementById('confirm-password').value;if(np.length<6){alert(lang==='fa'?'رمز باید حداقل ۶ کاراکتر باشد':'Password min 6 chars');return}if(np!==cp){alert(lang==='fa'?'رمزها یکی نیستند':'Passwords do not match');return}const btn=document.getElementById('password-save');btn.disabled=true;btn.textContent='...';const{error}=await sb.from('my_users').update({password:np}).eq('phone',savedPhone);btn.disabled=false;btn.textContent=t('save');if(error){alert(t('error')+': '+error.message);return}closeModal('password-modal');alert(lang==='fa'?'✅ رمز تغییر کرد':'✅ Password changed')};
 
-window.showPage=p=>{document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));const nm={home:'nav-home',chats:'nav-chats',library:'nav-library',settings:'nav-more'};if(nm[p])document.getElementById(nm[p])?.classList.add('active');if(p==='chats')renderList();if(p==='library'){loadLib();nxAparatLoadHome();}if(p==='bots')loadBots();if(p==='education')loadEdu();if(p==='payments')loadWallet();if(p==='settings'){const sel=document.getElementById('lang-select');if(sel)sel.value=lang;updateTwoFAStatus()}};
+window.showPage=p=>{document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));const nm={home:'nav-home',chats:'nav-chats',library:'nav-library',cinema:'nav-library',settings:'nav-more'};if(nm[p])document.getElementById(nm[p])?.classList.add('active');if(p==='chats')renderList();if(p==='library'){loadLib();nxAparatLoadHome();}if(p==='cinema')nxCinemaInit();if(p==='bots')loadBots();if(p==='education')loadEdu();if(p==='payments')loadWallet();if(p==='settings'){const sel=document.getElementById('lang-select');if(sel)sel.value=lang;updateTwoFAStatus()}};
 window.goTab=x=>{showPage('chats');switchTab(x)};
 window.switchTab=x=>{curTab=x;document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.tab===x));renderList()};
 window.logout=async()=>{if(!confirm(t('logoutConfirm')))return;try{await sb.rpc('nx_revoke_device_session',{p_phone:savedPhone,p_session_token:localStorage.getItem('nx_session_token')||'',p_target_session_id:localStorage.getItem('nx_session_id')})}catch(e){console.warn('Session revoke failed:',e)}try{await setOffline()}catch(e){}localStorage.removeItem('my_phone');localStorage.removeItem('session_id');localStorage.removeItem('nx_session_id');localStorage.removeItem('nx_session_token');location.href='index.html'};
@@ -4532,5 +4619,91 @@ submitBtn.addEventListener('click', async () => {
 });
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"93d2ac2fe4254ad48b487622a1999890","r":1,"spa":2}' crossorigin="anonymous"></script>
+
+<script type="module">
+(function(){
+  const cfg={endpoint:'https://fra.cloud.appwrite.io/v1',projectId:'6b2d5e0a001c16896860',databaseId:'6b2d5f960021b4de2138',moviesTableId:'6b2d5fd9003177cda0f8',preordersTableId:'6b2d65c6001bd39beff4',verifyMarker:'__PHONE_VERIFICATION__'};
+  let movies=[],verified=false,verifiedPhone='',awUser=null,api=null,accountPromise=null,busy=false;
+  const accountPhone=()=>String(localStorage.getItem('my_phone')||'').trim();
+  const key=name=>name+'_'+accountPhone().replace(/\D/g,'');
+  const ids=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}};
+  const saveId=(k,id)=>{const a=ids(k);if(id&&!a.includes(id)){a.push(id);localStorage.setItem(k,JSON.stringify(a.slice(-40)))}};
+  const status=(msg,error)=>{const el=document.getElementById('nx-cinema-live-status');if(el){el.textContent=msg||'';el.style.color=error?'#ff9caa':'#b8c5dd'}};
+  const digits=v=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(v||'').replace(/[۰-۹]/g,c=>String(fa.indexOf(c))).replace(/[٠-٩]/g,c=>String(ar.indexOf(c))).replace(/\D/g,'')};
+  const escapeHtml=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const title=r=>r.title_fa||r.name_fa||r.movie_title||r.title||r.name||r.movie_name||'فیلم بدون نام';
+  const description=r=>r.description||r.summary||r.plot||r.overview||r.synopsis||'جزئیات این فیلم هنوز ثبت نشده است.';
+  const poster=r=>r.poster_url||r.poster||r.image_url||r.cover_url||r.cover||r.thumbnail||r.image||'';
+  const meta=r=>[r.genre||r.category||r.type,r.release_year||r.year||r.release_date].filter(Boolean).join(' • ')||'معرفی سینما نکسوم';
+  const visible=r=>{const active=r.is_active!==undefined?r.is_active:(r.active!==undefined?r.active:(r.published!==undefined?r.published:null));const st=String(r.status||'').toLowerCase();return active!==false&&active!==0&&!['draft','hidden','inactive'].includes(st)};
+  function sdk(){
+    if(!window.Appwrite)throw new Error('کتابخانهٔ Appwrite بارگذاری نشده است. صفحه را تازه‌سازی کن.');
+    if(!api){const client=new Appwrite.Client().setEndpoint(cfg.endpoint).setProject(cfg.projectId);api={account:new Appwrite.Account(client),tables:new Appwrite.TablesDB(client),ID:Appwrite.ID,Permission:Appwrite.Permission,Role:Appwrite.Role,Query:Appwrite.Query}}
+    return api;
+  }
+  async function ensureUser(){
+    if(awUser)return awUser;if(accountPromise)return accountPromise;
+    accountPromise=(async()=>{const a=sdk(),phone=accountPhone();if(!phone)throw new Error('ابتدا وارد حساب نکسوم شو.');const bound=localStorage.getItem('nx_cinema_bound_phone')||'';if(bound&&bound!==phone){try{await a.account.deleteSession({sessionId:'current'})}catch(e){}awUser=null}
+      try{awUser=await a.account.get()}catch(e){await a.account.createAnonymousSession();awUser=await a.account.get()}
+      localStorage.setItem('nx_cinema_bound_phone',phone);return awUser})();
+    try{return await accountPromise}finally{accountPromise=null}
+  }
+  async function getOwnRow(rowId){const a=sdk();return a.tables.getRow({databaseId:cfg.databaseId,tableId:cfg.preordersTableId,rowId:rowId})}
+  function ownReadPermission(user){const a=sdk();return [a.Permission.read(a.Role.user(user.$id))]}
+  async function refreshStatus(){
+    const phone=accountPhone(),phoneEl=document.getElementById('nx-cinema-account-phone'),stateEl=document.getElementById('nx-cinema-verify-state');
+    if(phoneEl)phoneEl.textContent=phone||'وارد حساب نشده‌ای';verified=false;verifiedPhone='';
+    if(!phone){if(stateEl)stateEl.textContent='برای ادامه ابتدا وارد نکسوم شو.';renderMovies();return}
+    try{await ensureUser();const rowIds=ids(key('nx_cinema_verify'));let latest=null;
+      for(let i=rowIds.length-1;i>=0;i--){try{const row=await getOwnRow(rowIds[i]);if(row&&row.movie_id===cfg.verifyMarker){latest=row;if(row.phone_verified===true)break}}catch(e){}}
+      if(latest&&latest.phone_verified===true){verified=true;verifiedPhone=String(latest.phone_number||phone);if(stateEl)stateEl.textContent='✅ شماره توسط مدیر تأیید شده است.'}
+      else if(latest){if(stateEl)stateEl.textContent='⏳ شماره ثبت شده و منتظر بررسی مدیر است.'}
+      else if(stateEl){stateEl.textContent='برای فعال‌شدن پیش‌خرید، شماره‌ات را برای بررسی مدیر ثبت کن.'}
+      renderMovies();await loadOrders();
+    }catch(error){if(stateEl)stateEl.textContent='وضعیت تأیید فعلاً قابل دریافت نیست.';status('خطای اتصال به Appwrite: '+(error.message||'خطای نامشخص'),true);renderMovies()}
+  }
+  async function submitVerification(){
+    if(busy)return;const input=document.getElementById('nx-cinema-phone-input'),phone=String(input&&input.value||'').trim();
+    if(digits(phone).length<10||digits(phone).length>13){status('شماره تلفن را درست وارد کن.',true);return}
+    busy=true;const btn=document.getElementById('nx-cinema-submit-verification');if(btn){btn.disabled=true;btn.textContent='در حال ارسال…'}
+    try{const a=sdk(),user=await ensureUser(),rowId=a.ID.unique();const row=await a.tables.createRow({databaseId:cfg.databaseId,tableId:cfg.preordersTableId,rowId:rowId,data:{movie_id:cfg.verifyMarker,user_id:accountPhone(),phone_number:phone,phone_verified:false},permissions:ownReadPermission(user)});
+      saveId(key('nx_cinema_verify'),row.$id||rowId);closeModal();status('درخواست بررسی شماره ارسال شد. بعد از تأیید مدیر، وضعیت را دوباره بررسی کن.');await refreshStatus()
+    }catch(error){status('ثبت درخواست انجام نشد: '+(error.message||'خطای نامشخص'),true)}
+    finally{busy=false;if(btn){btn.disabled=false;btn.textContent='ارسال برای بررسی'}}
+  }
+  async function createPreorder(movie){
+    if(busy)return;if(!verified){openVerify();return}if(!movie||!movie.$id){status('شناسهٔ فیلم در جدول Movies پیدا نشد.',true);return}
+    if(!confirm('درخواست پیش‌خرید «'+title(movie)+'» ثبت شود؟'))return;
+    busy=true;try{const a=sdk(),user=await ensureUser(),rowId=a.ID.unique();const row=await a.tables.createRow({databaseId:cfg.databaseId,tableId:cfg.preordersTableId,rowId:rowId,data:{movie_id:String(movie.$id),user_id:accountPhone(),phone_number:verifiedPhone||accountPhone(),phone_verified:true},permissions:ownReadPermission(user)});
+      saveId(key('nx_cinema_order'),row.$id||rowId);status('✅ درخواست پیش‌خرید ثبت شد و در انتظار بررسی مدیر است.');await loadOrders()
+    }catch(error){status('ثبت پیش‌خرید انجام نشد: '+(error.message||'خطای نامشخص'),true)}finally{busy=false}
+  }
+  async function loadOrders(){
+    const host=document.getElementById('nx-cinema-orders');if(!host)return;const rowIds=ids(key('nx_cinema_order'));if(!rowIds.length){host.innerHTML='<div class="nx-cinema-empty">هنوز درخواست پیش‌خریدی ثبت نکرده‌ای.</div>';return}
+    host.innerHTML='';let count=0;
+    for(const id of rowIds.slice().reverse()){try{const row=await getOwnRow(id);if(!row||row.movie_id===cfg.verifyMarker)continue;count++;const item=document.createElement('div');item.className='nx-cinema-order';const movie=movies.find(m=>String(m.$id)===String(row.movie_id));const name=document.createElement('strong');name.textContent=movie?title(movie):'درخواست پیش‌خرید';const state=document.createElement('em');state.textContent=String(row.status||'pending')==='approved'?'✅ تأیید شده':'⏳ در انتظار تأیید مدیر';item.append(name,state);host.append(item)}catch(e){}}
+    if(!count)host.innerHTML='<div class="nx-cinema-empty">هنوز درخواست پیش‌خریدی ثبت نکرده‌ای.</div>'
+  }
+  function renderMovies(){
+    const host=document.getElementById('nx-cinema-grid');if(!host)return;const search=String(document.getElementById('nx-cinema-search')?.value||'').trim().toLowerCase();const rows=movies.filter(r=>visible(r)&&(title(r)+' '+description(r)).toLowerCase().includes(search));const count=document.getElementById('nx-cinema-count');if(count)count.textContent=rows.length+' فیلم';host.innerHTML='';
+    if(!rows.length){host.innerHTML='<div class="nx-cinema-empty">فیلمی پیدا نشد یا هنوز فیلمی در پنل سینما ثبت نشده است.</div>';return}
+    rows.forEach(row=>{const card=document.createElement('article');card.className='nx-cinema-card';const cover=document.createElement('div');cover.className='nx-cinema-poster';const image=poster(row);if(image){const img=document.createElement('img');img.loading='lazy';img.alt=title(row);img.src=image;img.onerror=()=>{cover.textContent='🎬'};cover.append(img)}else cover.textContent='🎬';
+      const body=document.createElement('div');body.className='nx-cinema-card-body';const h=document.createElement('h4');h.textContent=title(row);const p=document.createElement('p');p.textContent=description(row);const m=document.createElement('div');m.className='nx-cinema-meta';m.textContent=meta(row);const b=document.createElement('button');b.type='button';b.className='nx-cinema-action';b.textContent=verified?'ثبت پیش‌خرید':'تأیید شماره برای پیش‌خرید';b.onclick=()=>verified?createPreorder(row):openVerify();body.append(h,p,m,b);card.append(cover,body);host.append(card)})
+  }
+  async function loadMovies(){
+    const host=document.getElementById('nx-cinema-grid');if(!host)return;host.innerHTML='<div class="nx-cinema-empty">در حال دریافت فیلم‌ها…</div>';
+    try{const a=sdk(),res=await a.tables.listRows({databaseId:cfg.databaseId,tableId:cfg.moviesTableId,queries:[a.Query.limit(100)]});movies=Array.isArray(res.rows)?res.rows:[];renderMovies();status('فهرست فیلم‌ها به‌روزرسانی شد.')}
+    catch(error){host.innerHTML='<div class="nx-cinema-empty">دریافت فیلم‌ها ناموفق بود. دسترسی Read برای جدول Movies را در Appwrite فعال کن.<br><br>'+escapeHtml(error.message||'')+'</div>'}
+  }
+  function openVerify(){const modal=document.getElementById('nx-cinema-modal'),input=document.getElementById('nx-cinema-phone-input');if(input)input.value=accountPhone();if(modal)modal.classList.add('show')}
+  function closeModal(){document.getElementById('nx-cinema-modal')?.classList.remove('show')}
+  async function init(){if(!document.getElementById('page-cinema'))return;status('در حال اتصال به سینما…');const el=document.getElementById('nx-cinema-account-phone');if(el)el.textContent=accountPhone()||'وارد حساب نشده‌ای';await refreshStatus();await loadMovies()}
+  document.getElementById('nx-cinema-submit-verification')?.addEventListener('click',submitVerification);
+  document.getElementById('nx-cinema-search')?.addEventListener('input',renderMovies);
+  document.getElementById('nx-cinema-modal')?.addEventListener('click',e=>{if(e.target&&e.target.id==='nx-cinema-modal')closeModal()});
+  window.nxCinemaInit=init;window.nxCinemaLoadMovies=loadMovies;window.nxCinemaRefreshStatus=refreshStatus;window.nxCinemaCloseModal=closeModal;
+})();
+</script>
+
 </body>
 </html>
