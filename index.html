@@ -1470,6 +1470,7 @@ hr{border-color:rgba(149,176,232,.14)!important}
   <div class="top-bar">
     <button class="icon-btn" onclick="showPage('home')" aria-label="بازگشت به خانه"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
     <div class="app-title"><h1>🎬 سینما نکسوم</h1><p>فیلم‌ها و پیش‌خرید</p></div>
+    <button class="icon-btn" type="button" onclick="location.href='./admin.html'" title="پنل مدیریت سینما" aria-label="پنل مدیریت سینما">⚙️</button>
     <button class="icon-btn" type="button" onclick="nxCinemaInit()" title="تازه‌سازی" aria-label="تازه‌سازی">↻</button>
   </div>
   <div class="nx-cinema-wrap">
@@ -4622,7 +4623,7 @@ submitBtn.addEventListener('click', async () => {
 
 <script type="module">
 (function(){
-  const cfg={endpoint:'https://fra.cloud.appwrite.io/v1',projectId:'6b2d5e0a001c16896860',databaseId:'6b2d5f960021b4de2138',moviesTableId:'6b2d5fd9003177cda0f8',preordersTableId:'6b2d65c6001bd39beff4',verifyMarker:'__PHONE_VERIFICATION__'};
+  const cfg={endpoint:'https://fra.cloud.appwrite.io/v1',projectId:'6b2d5e0a001c16896860',databaseId:'6b2d5f960021b4de2138',moviesTableId:'6b2d5fd9003177cda0f8',preordersTableId:'6b2d65c6001bd39beff4',adminTeamId:'nexom-cinema-admins',verifyMarker:'__PHONE_VERIFICATION__'};
   let movies=[],verified=false,verifiedPhone='',awUser=null,api=null,accountPromise=null,busy=false;
   const accountPhone=()=>String(localStorage.getItem('my_phone')||'').trim();
   const key=name=>name+'_'+accountPhone().replace(/\D/g,'');
@@ -4649,7 +4650,7 @@ submitBtn.addEventListener('click', async () => {
     try{return await accountPromise}finally{accountPromise=null}
   }
   async function getOwnRow(rowId){const a=sdk();return a.tables.getRow({databaseId:cfg.databaseId,tableId:cfg.preordersTableId,rowId:rowId})}
-  function ownReadPermission(user){const a=sdk();return [a.Permission.read(a.Role.user(user.$id))]}
+  function ownReadPermission(user){const a=sdk(),admin=a.Role.team(cfg.adminTeamId);return [a.Permission.read(a.Role.user(user.$id)),a.Permission.read(admin),a.Permission.update(admin)]}
   async function refreshStatus(){
     const phone=accountPhone(),phoneEl=document.getElementById('nx-cinema-account-phone'),stateEl=document.getElementById('nx-cinema-verify-state');
     if(phoneEl)phoneEl.textContent=phone||'وارد حساب نشده‌ای';verified=false;verifiedPhone='';
