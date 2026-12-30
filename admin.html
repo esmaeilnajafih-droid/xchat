@@ -301,7 +301,7 @@ async function createMovie(){
   }
   const btn=$('save-movie-btn');btn.disabled=true;btn.textContent='در حال ثبت…';
   try{
-    await tables.createRow({databaseId:CFG.databaseId,tableId:CFG.moviesTableId,rowId:ID.unique(),data});
+    await tables.createRow({databaseId:CFG.databaseId,tableId:CFG.moviesTableId,rowId:ID.unique(),data,permissions:[Appwrite.Permission.read(Appwrite.Role.any()),Appwrite.Permission.update(Appwrite.Role.team(CFG.adminTeamId)),Appwrite.Permission.delete(Appwrite.Role.team(CFG.adminTeamId))]});
     setStatus('فیلم با موفقیت به سینما اضافه شد.');
     form.reset();await refreshData();await loadMovieSchema();
   }catch(error){setStatus('ثبت فیلم ناموفق بود: '+(error.message||'خطای نامشخص'),true);}
