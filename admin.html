@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>پنل مدیریت سینما نکسوم</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d19;color:#edf4ff;font-family:Vazirmatn,Tahoma,sans-serif;min-height:100vh}
+:root{--cyan:#65e8d0;--blue:#58bdf2;--panel:#121c31;--muted:#a8b6d0;--line:rgba(153,178,228,.17)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.wrap{width:min(1120px,100%);margin:auto;padding:22px 16px 60px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#061629;font-size:25px}
+h1{font-size:19px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:4px}
+.btn{border:0;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:800;background:linear-gradient(100deg,var(--cyan),var(--blue));color:#071728}
+.btn.ghost{background:rgba(145,171,224,.12);color:#dbe6fa;border:1px solid var(--line)}
+.btn.warn{background:#56331d;color:#ffcf9d;border:1px solid #83542c}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:linear-gradient(150deg,#16223b,#10182a);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 15px 35px rgba(0,0,0,.18);margin-bottom:15px}
+.login{max-width:430px;margin:7vh auto}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:11px;color:#cbd7eb}.field input,.field textarea,.field select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#091326;color:#fff;outline:none;font-size:12px}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--cyan)}
+.notice{font-size:11px;color:var(--muted);line-height:2;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(8,17,34,.65);margin:10px 0}
+.err{color:#ff9eae}.ok{color:#80f0d5}.hidden{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.tab{border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:#111b30;color:#b9c7df;font-size:11px}.tab.active{background:rgba(101,232,208,.13);border-color:rgba(101,232,208,.4);color:var(--cyan)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.section-head h2{font-size:15px;margin:0}.muted{color:var(--muted);font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.item{background:rgba(7,15,30,.72);border:1px solid var(--line);border-radius:16px;padding:13px;min-width:0}
+.item h3{font-size:13px;margin:0 0 7px;overflow-wrap:anywhere}.item p{font-size:11px;line-height:1.9;color:var(--muted);overflow-wrap:anywhere;margin:5px 0}
+.pill{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;background:rgba(101,232,208,.1);color:var(--cyan);margin:3px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.row-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.poster{width:58px;height:76px;object-fit:cover;border-radius:9px;background:#243450;float:right;margin-left:10px}
+.empty{padding:24px;text-align:center;border:1px dashed var(--line);border-radius:15px;color:var(--muted);font-size:12px;line-height:2}
+#movie-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 12px}
+#movie-form .wide{grid-column:1/-1}
+#status{font-size:11px;line-height:2;color:var(--muted);min-height:20px;margin:10px 0}
+#admin-email{font-size:11px;color:var(--muted);direction:ltr}
+@media(max-width:500px){.wrap{padding:15px 12px 40px}.head{align-items:flex-start}.head h1{font-size:16px}.section-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="brand"><div class="logo">🎬</div><div><h1>پنل مدیریت سینما نکسوم</h1><div class="sub">مدیریت فیلم‌ها، تأیید شماره‌ها و پیش‌خریدها</div></div></div>
+    <a class="btn ghost" href="./index.html" style="text-decoration:none">بازگشت به نکسوم</a>
+  </header>
+
+  <section id="login-view" class="card login">
+    <h2 style="font-size:17px;margin:0 0 6px">ورود مدیر</h2>
+    <p class="muted" style="line-height:2">با حساب مدیر Appwrite وارد شو. این صفحه ثبت‌نام عمومی ندارد.</p>
+    <div class="field"><label for="email">ایمیل مدیر</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com"></div>
+    <div class="field"><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" placeholder="رمز حساب Appwrite"></div>
+    <button class="btn" id="login-btn" style="width:100%">ورود به پنل مدیریت</button>
+    <div id="login-message" class="notice">ابتدا حساب مدیر را در Appwrite → Auth → Users بساز؛ سپس با همان حساب وارد شو.</div>
+  </section>
+
+  <section id="team-setup" class="card hidden">
+    <h2 style="font-size:16px;margin:0 0 7px">راه‌اندازی مدیر اصلی</h2>
+    <p class="muted" style="line-height:2">گروه مدیران سینما هنوز ساخته نشده است. این کار را فقط با حساب مدیر اصلی انجام بده. حسابی که گروه را بسازد، مالک گروه خواهد شد.</p>
+    <div class="notice">شناسهٔ گروه: <b dir="ltr">nexom-cinema-admins</b></div>
+    <button class="btn" id="create-team-btn">ساخت گروه مدیران سینما</button>
+    <button class="btn ghost" id="team-logout-btn">خروج</button>
+    <div id="team-message" class="notice"></div>
+  </section>
+
+  <section id="denied-view" class="card hidden">
+    <h2 class="err" style="font-size:16px">دسترسی مدیریت تأیید نشد</h2>
+    <p id="denied-message" class="muted" style="line-height:2">این حساب عضو گروه مدیران سینما نیست.</p>
+    <button class="btn ghost" id="denied-logout-btn">خروج از حساب</button>
+  </section>
+
+  <main id="admin-view" class="hidden">
+    <section class="card">
+      <div class="row"><div><b>مدیر واردشده</b><div id="admin-email"></div></div><div class="row-actions"><button class="btn ghost" id="reload-btn">به‌روزرسانی</button><button class="btn warn" id="logout-btn">خروج</button></div></div>
+      <div id="status" role="status"></div>
+    </section>
+    <nav class="tabs">
+      <button class="tab active" data-tab="verification">📱 تأیید شماره‌ها</button>
+      <button class="tab" data-tab="orders">🧾 پیش‌خریدها</button>
+      <button class="tab" data-tab="movies">🎞️ فیلم‌ها</button>
+    </nav>
+    <section id="tab-verification" class="card">
+      <div class="section-head"><h2>درخواست‌های تأیید شماره</h2><span class="muted">شماره با کاربران نکسوم مقایسه می‌شود</span></div>
+      <div id="verification-list" class="grid"><div class="empty">در حال دریافت درخواست‌ها…</div></div>
+    </section>
+    <section id="tab-orders" class="card hidden">
+      <div class="section-head"><h2>درخواست‌های پیش‌خرید</h2><span class="muted">امکان تأیید وجود دارد؛ درخواست‌ها رد نمی‌شوند.</span></div>
+      <div id="orders-list" class="grid"><div class="empty">در حال دریافت درخواست‌ها…</div></div>
+    </section>
+    <section id="tab-movies" class="card hidden">
+      <div class="section-head"><h2>افزودن فیلم جدید</h2><span class="muted">فرم بر اساس ستون‌های واقعی جدول Movies ساخته می‌شود.</span></div>
+      <form id="movie-form"></form>
+      <div class="row-actions"><button class="btn" id="save-movie-btn" type="button">ثبت فیلم در سینما</button></div>
+      <div class="notice" id="movie-schema-message">در حال خواندن ستون‌های جدول Movies…</div>
+      <div class="section-head" style="margin-top:24px"><h2>فیلم‌های ثبت‌شده</h2><span class="muted">حذف فقط برای فیلم اشتباهی</span></div>
+      <div id="movies-list" class="grid"><div class="empty">در حال دریافت فیلم‌ها…</div></div>
+    </section>
+  </main>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+const CFG = {
+  endpoint: 'https://fra.cloud.appwrite.io/v1',
+  projectId: '6b2d5e0a001c16896860',
+  databaseId: '6b2d5f960021b4de2138',
+  moviesTableId: '6b2d5fd9003177cda0f8',
+  preordersTableId: '6b2d65c6001bd39beff4',
+  adminTeamId: 'nexom-cinema-admins',
+  verifyMarker: '__PHONE_VERIFICATION__'
+};
+const SUPABASE_URL = 'https://sgjrwmnfvrpjtshlabva.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNnanJ3bW5mdnJwanRzaGxhYnZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwNTYwNzcsImV4cCI6MjEwNDYzMjA3N30._BOp-ONPTEbaM2mnGdJbdvjN-7qqA87zvannrOv02Eo';
+
+const client = new Appwrite.Client().setEndpoint(CFG.endpoint).setProject(CFG.projectId);
+const account = new Appwrite.Account(client);
+const teams = new Appwrite.Teams(client);
+const tables = new Appwrite.TablesDB(client);
+const ID = Appwrite.ID;
+const Query = Appwrite.Query;
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentUser = null;
+let adminReady = false;
+let movieColumns = [];
+let movieRows = [];
+let preorderRows = [];
+const matchCache = new Map();
+
+const $ = id => document.getElementById(id);
+const show = (id, on=true) => $(id).classList.toggle('hidden', !on);
+const setMessage = (id,msg,isError=false) => {
+  const el=$(id); if(!el)return;
+  el.textContent=msg||'';
+  el.className='notice'+(isError?' err':'');
+};
+const setStatus = (msg,isError=false) => {
+  $('status').textContent=msg||'';
+  $('status').className=isError?'err':'ok';
+};
+const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const phoneDigits = value => {
+  const fa='۰۱۲۳۴۵۶۷۸۹', ar='٠١٢٣٤٥٦٧٨٩';
+  return String(value||'').replace(/[۰-۹]/g,c=>String(fa.indexOf(c))).replace(/[٠-٩]/g,c=>String(ar.indexOf(c))).replace(/\D/g,'');
+};
+function phoneVariants(value){
+  const d=phoneDigits(value), out=new Set([d]);
+  if(d.startsWith('0098'))out.add('98'+d.slice(4));
+  if(d.startsWith('98')&&d.length===12)out.add('0'+d.slice(2));
+  if(d.startsWith('0')&&d.length===11){out.add('98'+d.slice(1));out.add(d);}
+  if(d.startsWith('9')&&d.length===10){out.add('0'+d);out.add('98'+d);}
+  return [...out].filter(Boolean);
+}
+function movieTitle(row){
+  return row.title_fa||row.name_fa||row.movie_title||row.title||row.name||row.movie_name||'فیلم بدون نام';
+}
+function moviePoster(row){
+  return row.poster_url||row.poster||row.image_url||row.cover_url||row.cover||row.thumbnail||row.image||'';
+}
+function movieDescription(row){
+  return row.description||row.summary||row.plot||row.overview||row.synopsis||'';
+}
+function statusLabel(row){
+  return String(row.status||'pending')==='approved'?'تأیید شده':'در انتظار تأیید';
+}
+async function tableRows(tableId){
+  const r=await tables.listRows({
+    databaseId:CFG.databaseId,
+    tableId,
+    queries:[Query.limit(100),Query.orderDesc('$createdAt')]
+  });
+  return Array.isArray(r.rows)?r.rows:[];
+}
+function renderVerification(){
+  const host=$('verification-list');host.innerHTML='';
+  const rows=preorderRows.filter(r=>r.movie_id===CFG.verifyMarker);
+  if(!rows.length){host.innerHTML='<div class="empty">درخواست تأیید شماره‌ای وجود ندارد.</div>';return;}
+  rows.forEach(row=>{
+    const card=document.createElement('article');card.className='item';
+    const h=document.createElement('h3');h.textContent='بررسی شماره کاربر';
+    const phone=document.createElement('p');phone.textContent='شمارهٔ واردشده: '+String(row.phone_number||'ثبت نشده');
+    const user=document.createElement('p');user.textContent='شناسهٔ حساب نکسوم: '+String(row.user_id||'—');
+    const stat=document.createElement('span');stat.className='pill';stat.textContent=row.phone_verified===true?'✅ شماره تأیید شده':'⏳ در انتظار بررسی';
+    const match=document.createElement('p');match.textContent=matchCache.has(row.$id)?matchCache.get(row.$id).message:'برای مقایسه با فهرست کاربران نکسوم، بررسی را بزن.';
+    const actions=document.createElement('div');actions.className='row-actions';
+    const check=document.createElement('button');check.className='btn ghost';check.textContent='بررسی با کاربران نکسوم';
+    check.onclick=async()=>{
+      check.disabled=true;check.textContent='در حال بررسی…';
+      const result=await checkNexomPhone(row.phone_number);
+      matchCache.set(row.$id,result);match.textContent=result.message;
+      approve.disabled=!result.matched || row.phone_verified===true;
+      check.disabled=false;check.textContent='بررسی دوباره';
+    };
+    const approve=document.createElement('button');approve.className='btn';approve.textContent=row.phone_verified===true?'قبلاً تأیید شده':'تأیید شماره';
+    approve.disabled=row.phone_verified===true || !matchCache.get(row.$id)?.matched;
+    approve.onclick=()=>approvePhone(row,approve,stat,match);
+    actions.append(check,approve);
+    card.append(h,phone,user,stat,match,actions);host.append(card);
+  });
+}
+async function checkNexomPhone(phone){
+  const variants=phoneVariants(phone);
+  if(!variants.length)return {matched:false,message:'شمارهٔ واردشده معتبر نیست.'};
+  try{
+    const {data,error}=await supabase.from('my_users').select('phone').in('phone',variants).limit(1).maybeSingle();
+    if(error)return {matched:false,message:'بررسی فهرست کاربران ممکن نشد: '+error.message};
+    if(!data)return {matched:false,message:'این شماره در جدول کاربران نکسوم پیدا نشد.'};
+    return {matched:true,message:'✅ شماره در فهرست کاربران نکسوم پیدا شد ('+String(data.phone)+').' };
+  }catch(error){return {matched:false,message:'خطا در ارتباط با فهرست کاربران: '+(error.message||'خطای نامشخص')};}
+}
+async function updatePreorderRow(rowId,data){
+  return tables.updateRow({databaseId:CFG.databaseId,tableId:CFG.preordersTableId,rowId,data});
+}
+async function approvePhone(row,button,stat,match){
+  if(!confirm('شماره‌ای که در فهرست کاربران نکسوم پیدا شد تأیید شود؟'))return;
+  button.disabled=true;button.textContent='در حال ذخیره…';
+  try{
+    await updatePreorderRow(row.$id,{phone_verified:true,status:'approved'});
+    row.phone_verified=true;row.status='approved';
+    stat.textContent='✅ شماره تأیید شده';
+    match.textContent='تأیید مدیر ثبت شد. کاربر می‌تواند وضعیتش را در سینما تازه‌سازی کند.';
+    button.textContent='تأیید شد';
+    setStatus('شمارهٔ کاربر تأیید شد.');
+  }catch(error){button.disabled=false;button.textContent='تأیید شماره';setStatus('ذخیرهٔ تأیید ناموفق بود: '+(error.message||''),true);}
+}
+function renderOrders(){
+  const host=$('orders-list');host.innerHTML='';
+  const rows=preorderRows.filter(r=>r.movie_id!==CFG.verifyMarker);
+  if(!rows.length){host.innerHTML='<div class="empty">درخواست پیش‌خریدی ثبت نشده است.</div>';return;}
+  rows.forEach(row=>{
+    const card=document.createElement('article');card.className='item';
+    const movie=movieRows.find(m=>String(m.$id)===String(row.movie_id));
+    const h=document.createElement('h3');h.textContent=movie?movieTitle(movie):'درخواست پیش‌خرید';
+    const phone=document.createElement('p');phone.textContent='شماره: '+String(row.phone_number||'—');
+    const user=document.createElement('p');user.textContent='حساب نکسوم: '+String(row.user_id||'—');
+    const state=document.createElement('span');state.className='pill';state.textContent=statusLabel(row);
+    card.append(h,phone,user,state);
+    if(String(row.status||'pending')!=='approved'){
+      const actions=document.createElement('div');actions.className='row-actions';
+      const approve=document.createElement('button');approve.className='btn';approve.textContent='تأیید پیش‌خرید';
+      approve.onclick=async()=>{if(!confirm('این درخواست پیش‌خرید تأیید شود؟'))return;approve.disabled=true;approve.textContent='در حال ذخیره…';try{await updatePreorderRow(row.$id,{status:'approved'});row.status='approved';state.textContent='تأیید شده';approve.textContent='تأیید شد';setStatus('درخواست پیش‌خرید تأیید شد.')}catch(e){approve.disabled=false;approve.textContent='تأیید پیش‌خرید';setStatus('خطا: '+(e.message||''),true)}};
+      actions.append(approve);card.append(actions);
+    }
+    host.append(card);
+  });
+}
+function columnInput(column){
+  const key=column.key||column.$id;
+  if(!key)return '';
+  const required=column.required===true;
+  const label=document.createElement('label');label.className='field';
+  const caption=document.createElement('span');caption.textContent=key+(required?' *':'');
+  label.append(caption);
+  let input;
+  const type=String(column.type||'varchar').toLowerCase();
+  if(type==='boolean'){
+    input=document.createElement('select');
+    [['true','فعال'],['false','غیرفعال']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;input.append(o)});
+    if(/active|published|visible/i.test(key))input.value='true';
+  }else if(type==='enum'&&Array.isArray(column.elements)&&column.elements.length){
+    input=document.createElement('select');
+    column.elements.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;input.append(o)});
+  }else if(type==='integer'||type==='bigint'||type==='float'||type==='double'){
+    input=document.createElement('input');input.type='number';
+  }else if(/description|summary|plot|overview|synopsis/i.test(key)){
+    input=document.createElement('textarea');input.rows=3;
+  }else{
+    input=document.createElement('input');input.type='text';
+    if(/poster|cover|image|thumbnail/i.test(key))input.placeholder='https://…';
+    else if(/title|name/i.test(key))input.placeholder='نام فیلم';
+  }
+  input.name=key;input.dataset.type=type;input.required=required;
+  label.append(input);
+  return label;
+}
+async function loadMovieSchema(){
+  const form=$('movie-form');form.innerHTML='';
+  const r=await tables.listColumns({databaseId:CFG.databaseId,tableId:CFG.moviesTableId,queries:[Query.limit(100)]});
+  movieColumns=Array.isArray(r.columns)?r.columns:[];
+  const filtered=movieColumns.filter(c=>!String(c.key||'').startsWith('$'));
+  filtered.forEach(c=>{const el=columnInput(c);if(el)form.append(el)});
+  $('movie-schema-message').textContent='ستون‌های جدول خوانده شد: '+filtered.map(c=>c.key).join('، ');
+  if(!filtered.length)$('movie-schema-message').textContent='ستونی برای فرم فیلم پیدا نشد؛ ساختار جدول Movies را بررسی کن.';
+}
+async function createMovie(){
+  const form=$('movie-form');
+  if(!form.reportValidity())return;
+  const data={};
+  for(const input of form.querySelectorAll('[name]')){
+    const col=movieColumns.find(c=>(c.key||c.$id)===input.name);
+    if(!col)continue;
+    let value=input.value;
+    if(value===''&&!col.required)continue;
+    const type=String(col.type||'varchar').toLowerCase();
+    if(type==='boolean')value=value==='true';
+    else if(type==='integer'||type==='bigint')value=Number.parseInt(value,10);
+    else if(type==='float'||type==='double')value=Number(value);
+    data[input.name]=value;
+  }
+  const btn=$('save-movie-btn');btn.disabled=true;btn.textContent='در حال ثبت…';
+  try{
+    await tables.createRow({databaseId:CFG.databaseId,tableId:CFG.moviesTableId,rowId:ID.unique(),data});
+    setStatus('فیلم با موفقیت به سینما اضافه شد.');
+    form.reset();await refreshData();await loadMovieSchema();
+  }catch(error){setStatus('ثبت فیلم ناموفق بود: '+(error.message||'خطای نامشخص'),true);}
+  finally{btn.disabled=false;btn.textContent='ثبت فیلم در سینما';}
+}
+function renderMovies(){
+  const host=$('movies-list');host.innerHTML='';
+  if(!movieRows.length){host.innerHTML='<div class="empty">هنوز فیلمی ثبت نشده است.</div>';return;}
+  movieRows.forEach(row=>{
+    const card=document.createElement('article');card.className='item';
+    const image=moviePoster(row);
+    if(image){const img=document.createElement('img');img.className='poster';img.src=image;img.alt=movieTitle(row);img.onerror=()=>img.remove();card.append(img)}
+    const h=document.createElement('h3');h.textContent=movieTitle(row);
+    const p=document.createElement('p');p.textContent=movieDescription(row);
+    const id=document.createElement('span');id.className='pill';id.textContent='شناسه: '+String(row.$id);
+    const actions=document.createElement('div');actions.className='row-actions';
+    const del=document.createElement('button');del.className='btn warn';del.textContent='حذف فیلم';
+    del.onclick=async()=>{if(!confirm('این فیلم از جدول Movies حذف شود؟'))return;del.disabled=true;try{await tables.deleteRow({databaseId:CFG.databaseId,tableId:CFG.moviesTableId,rowId:row.$id});setStatus('فیلم حذف شد.');await refreshData()}catch(e){del.disabled=false;setStatus('حذف ناموفق بود: '+(e.message||''),true)}};
+    actions.append(del);card.append(h,p,id,actions);host.append(card);
+  });
+}
+async function refreshData(){
+  setStatus('در حال دریافت اطلاعات سینما…');
+  const [m,p]=await Promise.all([tableRows(CFG.moviesTableId),tableRows(CFG.preordersTableId)]);
+  movieRows=m;preorderRows=p;
+  renderMovies();renderVerification();renderOrders();
+  setStatus('اطلاعات سینما به‌روزرسانی شد.');
+}
+async function verifyAdmin(){
+  currentUser=await account.get();
+  $('admin-email').textContent=currentUser.email||currentUser.$id;
+  try{
+    await teams.get({teamId:CFG.adminTeamId});
+  }catch(error){
+    if(Number(error.code)===404){
+      show('login-view',false);show('team-setup',true);show('admin-view',false);return;
+    }
+    throw error;
+  }
+  const memberships=await teams.listMemberships({teamId:CFG.adminTeamId,queries:[Query.limit(100)]});
+  const member=(memberships.memberships||[]).find(m=>m.userId===currentUser.$id&&m.confirm===true);
+  if(!member){
+    $('denied-message').textContent='این حساب عضو گروه مدیران سینما نیست. مالک گروه باید این حساب را به گروه nexom-cinema-admins اضافه کند.';
+    show('login-view',false);show('team-setup',false);show('denied-view',true);show('admin-view',false);return;
+  }
+  adminReady=true;show('login-view',false);show('team-setup',false);show('denied-view',false);show('admin-view',true);
+  await refreshData();await loadMovieSchema();
+}
+async function login(){
+  const btn=$('login-btn');btn.disabled=true;btn.textContent='در حال ورود…';
+  try{
+    await account.createEmailPasswordSession({email:$('email').value.trim(),password:$('password').value});
+    await verifyAdmin();
+  }catch(error){setMessage('login-message','ورود ناموفق بود: '+(error.message||'خطای نامشخص'),true)}
+  finally{btn.disabled=false;btn.textContent='ورود به پنل مدیریت'}
+}
+async function createAdminTeam(){
+  const btn=$('create-team-btn');btn.disabled=true;
+  try{
+    await teams.create({teamId:CFG.adminTeamId,name:'Nexom Cinema Admins'});
+    setMessage('team-message','گروه مدیران ساخته شد. در حال ورود به پنل…');
+    await verifyAdmin();
+  }catch(error){setMessage('team-message','ساخت گروه انجام نشد: '+(error.message||'اگر گروه قبلاً ساخته شده، از مالک آن بخواه تو را عضو کند.'),true)}
+  finally{btn.disabled=false}
+}
+async function logout(){
+  try{await account.deleteSession({sessionId:'current'})}catch(e){}
+  currentUser=null;adminReady=false;show('admin-view',false);show('team-setup',false);show('denied-view',false);show('login-view',true);
+}
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  ['verification','orders','movies'].forEach(x=>show('tab-'+x,x===name));
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('login-btn').addEventListener('click',login);
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('create-team-btn').addEventListener('click',createAdminTeam);
+$('team-logout-btn').addEventListener('click',logout);
+$('denied-logout-btn').addEventListener('click',logout);
+$('logout-btn').addEventListener('click',logout);
+$('reload-btn').addEventListener('click',()=>refreshData().catch(e=>setStatus('خطا: '+(e.message||''),true)));
+$('save-movie-btn').addEventListener('click',createMovie);
+
+(async function boot(){
+  try{await verifyAdmin()}
+  catch(error){
+    if(Number(error.code)===401){show('login-view',true);return}
+    show('login-view',true);
+    setMessage('login-message','اتصال به Appwrite برقرار نشد: '+(error.message||'خطای نامشخص'),true);
+  }
+})();
+</script>
+</body>
+</html>
